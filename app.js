@@ -288,7 +288,12 @@
           }
         }
       }
-      on('[data-k]', el => press(el.dataset.k));
+      // Tasten reagieren sofort beim Berühren (nicht erst beim Loslassen), damit auch schnelles
+      // Tippen mit überlappenden Fingern jede Ziffer zählt. click (detail 0) bleibt für Tastatur und Screenreader.
+      app.querySelectorAll('[data-k]').forEach(el => {
+        el.addEventListener('pointerdown', ev => { ev.preventDefault(); press(el.dataset.k); });
+        el.addEventListener('click', ev => { if (ev.detail === 0) press(el.dataset.k); });
+      });
       on('[data-quit]', () => { goHome(); if (stats.coins) toast('Münzen gibt es erst am Ende der Runde.'); });
       keyHandler = e => {
         if (/^[0-9]$/.test(e.key)) press(e.key);
