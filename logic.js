@@ -29,9 +29,11 @@
   const MAX_POINTS = 5;
 
   // 5 Punkte im ersten Viertel des Balkens, dann 4, 3, 2; nach Ablauf noch 1
-  function points(ms, barSec) {
+  // Nach den vollen Runden des Tages gibt es weiter Münzen, aber nur die halbe Menge (mindestens 1)
+  function points(ms, barSec, reduced) {
     const rest = 1 - ms / (barSec * 1000);
-    return rest <= 0 ? 1 : Math.min(MAX_POINTS, 1 + Math.ceil(rest * (MAX_POINTS - 1)));
+    const p = rest <= 0 ? 1 : Math.min(MAX_POINTS, 1 + Math.ceil(rest * (MAX_POINTS - 1)));
+    return reduced ? Math.max(1, Math.ceil(p / 2)) : p;
   }
 
   function emptyState() {
@@ -169,7 +171,7 @@
     state.days[day] = state.days[day] || {};
     state.days[day][id] = (state.days[day][id] || 0) + 1;
     let bonus = 0;
-    if (before < PAID_ROUNDS_PER_DAY) bonus = before === 0 ? 15 : 5;
+    bonus = before === 0 ? 15 : before < PAID_ROUNDS_PER_DAY ? 5 : 2;
     earn(state, id, bonus);
     return { bonus, firstToday: before === 0 };
   }

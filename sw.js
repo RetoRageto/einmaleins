@@ -1,5 +1,5 @@
 // Offline-Betrieb: zuerst das Netz, sonst die gespeicherte Kopie.
-const CACHE = 'einmaleins-v7';
+const CACHE = 'einmaleins-v9';
 const FILES = ['./', 'index.html', 'style.css', 'config.js', 'logic.js', 'items.js', 'sync.js', 'app.js',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {

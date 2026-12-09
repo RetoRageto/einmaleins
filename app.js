@@ -203,7 +203,7 @@
   // ---------- Üben ----------
   function play() {
     const queue = L.buildRound(state, new Date()).map(key => ({ key, retry: false }));
-    const paid = L.roundsOn(state, L.dayKey(new Date())) < L.PAID_ROUNDS_PER_DAY;
+    const reduced = L.roundsOn(state, L.dayKey(new Date())) >= L.PAID_ROUNDS_PER_DAY;
     const stats = { right: 0, total: 0, coins: 0, stars: 0 };
     let i = 0;
 
@@ -242,7 +242,7 @@
         const rest = Math.max(0, 1 - ms / (barSec * 1000));
         time.style.width = rest * 100 + '%';
         time.className = rest > 0.5 ? '' : rest > 0.25 ? 'warn' : 'low';
-        worth.textContent = paid && !item.retry ? '+' + L.points(ms, barSec) + ' 🪙' : '';
+        worth.textContent = !item.retry ? '+' + L.points(ms, barSec, reduced) + ' 🪙' : '';
         requestAnimationFrame(tick);
       }
       tick();
@@ -267,8 +267,8 @@
         let gain = 0, res = { fast: false, newlyMastered: false };
         // Wiederholungen in derselben Runde ändern die Stufe nicht
         if (!item.retry) res = L.answer(state, item.key, ok, lastKey - started, new Date());
-        const pts = L.points(lastKey - started, barSec);
-        if (ok && paid && !item.retry) gain = pts + (res.newlyMastered ? 10 : 0);
+        const pts = L.points(lastKey - started, barSec, reduced);
+        if (ok && !item.retry) gain = pts + (res.newlyMastered ? 10 : 0);
         if (res.newlyMastered) stats.stars++;
         stats.coins += gain;
         save();
@@ -277,7 +277,8 @@
           // Balken und Anzeige auf den Moment der letzten Ziffer stellen
           time.style.width = Math.max(0, 1 - (lastKey - started) / (barSec * 1000)) * 100 + '%';
           worth.textContent = '';
-          const msg = res.newlyMastered ? '⭐ Gemeistert!' : pts === 5 ? '✨ Iconic!' : pts >= 3 ? 'Mega!' : 'Richtig!';
+          const full = L.points(lastKey - started, barSec);
+          const msg = res.newlyMastered ? '⭐ Gemeistert!' : full === 5 ? '✨ Iconic!' : full >= 3 ? 'Mega!' : 'Richtig!';
           fb.innerHTML = `<span class="good">${msg}${gain ? ' +' + gain + ' 🪙' : ''}</span>`;
           next(res.newlyMastered ? 1500 : 800);
         } else {
@@ -315,7 +316,7 @@
           <p class="feedback good">+${stats.coins} 🪙</p>
           ${firstToday ? '<p>Tagesbonus kassiert 🔥</p>' : ''}
           ${stats.stars ? `<p>⭐ ${stats.stars} neu gemeistert</p>` : ''}
-          ${paid ? '' : '<p class="muted">Für heute sind alle Münzen verdient. Üben zählt trotzdem!</p>'}
+          ${reduced ? '<p class="muted">Bonusrunde: nach 4 Runden am Tag gibt es die halbe Menge Münzen.</p>' : ''}
         </div>
         <button class="primary" data-go>${canShop() ? '🛍️ Möbel kaufen' : 'Weiter'}</button>
         <button data-again>Noch eine Runde</button>
