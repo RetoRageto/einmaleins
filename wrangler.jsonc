@@ -1,7 +1,7 @@
 // Cloudflare Workers: veröffentlicht die Dateien dieses Repositorys als statische Webseite.
 // "name" muss genau gleich heissen wie dein Worker im Cloudflare-Dashboard.
 {
-  "name": "brainstack",
+  "name": "lernspiele",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./",
