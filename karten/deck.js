@@ -2,13 +2,20 @@
 (function (root) {
   'use strict';
 
+  // Seltenheiten (Reihenfolge = Rang). file: so steht sie im Dateinamen, z.B. 3_0042_Double_Rare.jpg
   const RARITY = {
-    G: { name: 'Gewöhnlich', rank: 0, color: '#a3acc2' },
-    S: { name: 'Selten', rank: 1, color: '#3fa9ff' },
-    E: { name: 'Episch', rank: 2, color: '#b25cff' },
-    L: { name: 'Legendär', rank: 3, color: '#ffb020' }
+    C:  { name: 'Common',      file: 'Common',      rank: 0, color: '#a3acc2', share: 0.45 },
+    U:  { name: 'Uncommon',    file: 'Uncommon',    rank: 1, color: '#34d399', share: 0.25 },
+    R:  { name: 'Rare',        file: 'Rare',        rank: 2, color: '#3fa9ff', share: 0.18 },
+    RR: { name: 'Double Rare', file: 'Double_Rare', rank: 3, color: '#b25cff', share: 0.08 },
+    UR: { name: 'Ultra Rare',  file: 'Ultra_Rare',  rank: 4, color: '#ffb020', share: 0.03 },
+    HR: { name: 'Hyper Rare',  file: 'Hyper_Rare',  rank: 5, color: '#ff5fd2', share: 0.01 }
   };
-  const NAME_RE = /^(\d{1,2})_(\d{1,4})_([GSEL])\.(jpe?g|png|webp)$/i;
+  const TIERS = Object.keys(RARITY);
+  const FROM_FILE = {};
+  TIERS.forEach(k => { FROM_FILE[RARITY[k].file.toLowerCase()] = k; });
+  // Dateiname: REGION_NUMMER_SELTENHEIT.jpg, z.B. Unova_0629_Common.jpg oder Galar_Hisui_0870_Double_Rare.jpg
+  const NAME_RE = /^(.+?)_(\d{1,4})_(common|uncommon|rare|double_rare|ultra_rare|hyper_rare)\.(jpe?g|png|webp)$/i;
 
   function hash(str) {
     let h = 2166136261;
@@ -29,6 +36,13 @@
   const CONFIG = Array.isArray(root.WELTEN) ? root.WELTEN.filter(w => w && w.nr) : [];
   const worldName = nr => (CONFIG.find(w => w.nr === nr) || {}).name || 'Welt ' + nr;
   const worldTopic = nr => (CONFIG.find(w => w.nr === nr) || {}).thema || '';
+  // Region aus dem Dateinamen: Name der Welt (Gross-/Kleinschreibung, Leerzeichen, _ - & egal) oder ihre Nummer
+  const squash = s => String(s).toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+  function worldOf(text) {
+    if (/^\d{1,2}$/.test(text)) return Number(text);
+    const w = CONFIG.find(x => squash(x.name) === squash(text));
+    return w ? w.nr : null;
+  }
 
   // ---------- Kartenliste ----------
   function fromFiles(files) {
@@ -36,22 +50,24 @@
     files.forEach(file => {
       const m = String(file).match(NAME_RE);
       if (!m) return;
-      const n = Number(m[2]);
-      if (seen[n]) return;
+      const n = Number(m[2]), set = worldOf(m[1]);
+      if (seen[n] || set == null) return;
       seen[n] = 1;
-      out.push({ n, set: Number(m[1]), r: m[3].toUpperCase(), file });
+      out.push({ n, set, r: FROM_FILE[m[3].toLowerCase()], file });
     });
     return out.sort((a, b) => a.n - b.n);
   }
-  // Platzhalter: 1'000 Karten, gleichmässig auf die Welten verteilt, je Welt 50 % G, 30 % S, 15 % E, 5 % L (fest verteilt)
+  // Platzhalter: 1'000 Karten, gleichmässig auf die Welten verteilt, je Welt nach den Anteilen in RARITY (fest verteilt)
   function placeholders() {
     const worlds = CONFIG.length ? CONFIG.map(w => w.nr) : [1, 2, 3], out = [];
     let n = 1;
     worlds.forEach((set, wi) => {
       const size = Math.floor(1000 / worlds.length) + (wi < 1000 % worlds.length ? 1 : 0);
-      const cnt = { L: Math.round(size * 0.05), E: Math.round(size * 0.15), S: Math.round(size * 0.3) };
-      cnt.G = size - cnt.L - cnt.E - cnt.S;
-      const rs = [].concat(...['G', 'S', 'E', 'L'].map(r => Array(cnt[r]).fill(r)));
+      const cnt = {};
+      let rest = size;
+      TIERS.slice(1).forEach(k => { cnt[k] = Math.max(1, Math.round(size * RARITY[k].share)); rest -= cnt[k]; });
+      cnt[TIERS[0]] = rest;
+      const rs = [].concat(...TIERS.map(r => Array(cnt[r]).fill(r)));
       const r = rng('set' + set);
       for (let i = rs.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [rs[i], rs[j]] = [rs[j], rs[i]]; }
       rs.forEach(rar => out.push({ n: n++, set, r: rar, file: null }));
@@ -99,8 +115,8 @@
   function cardHtml(c, opts) {
     opts = opts || {};
     const art = c.file
-      ? (opts.mini ? `<img src="mini/${c.file}" loading="lazy" alt="Karte ${no(c.n)}" onerror="this.onerror=null;this.src='bilder/${c.file}'">`
-                   : `<img src="bilder/${c.file}" alt="Karte ${no(c.n)}">`)
+      ? (opts.mini ? `<img src="mini/${encodeURIComponent(c.file)}" loading="lazy" alt="Karte ${no(c.n)}" onerror="this.onerror=null;this.src='bilder/${encodeURIComponent(c.file)}'">`
+                   : `<img src="bilder/${encodeURIComponent(c.file)}" alt="Karte ${no(c.n)}">`)
       : placeholderSvg(c);
     return `<div class="tc r-${c.r}${opts.glanz ? ' glanz' : ''}${opts.mini ? ' mini' : ''}" data-n="${c.n}">
       <div class="art">${art}</div><i class="shine"></i>
@@ -133,5 +149,5 @@
     window.addEventListener('deviceorientation', orient);
   }
 
-  root.Deck = { RARITY, CARDS, BY_N, SETS, PLACEHOLDER, CONFIG, worldName, worldTopic, NAME_RE, fromFiles, cardHtml, backHtml, tilt, no, rng, hash };
+  root.Deck = { RARITY, TIERS, FROM_FILE, worldOf, CARDS, BY_N, SETS, PLACEHOLDER, CONFIG, worldName, worldTopic, NAME_RE, fromFiles, cardHtml, backHtml, tilt, no, rng, hash };
 })(this);

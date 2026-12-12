@@ -71,10 +71,13 @@ um die Reihenfolge später an das Schulbuch anzupassen. Die Welten öffnen sich 
 Solange keine Bilder da sind, zeigt Brainstack 1'000 Platzhalter, verteilt auf die Welten. Sobald du
 eigene Bilder einbaust, gelten nur noch deine Karten.
 
-**Dateinamen:** `WELT_NUMMER_SELTENHEIT.jpg`, zum Beispiel `03_0217_E.jpg`
-- WELT: Nummer aus `welten.js` (Karten mit 01 gehören zu Kanto, 02 zu Johto …)
+**Dateinamen:** `REGION_NUMMER_SELTENHEIT.jpg`, zum Beispiel `Unova_0629_Common.jpg`
+- REGION: Name der Welt wie in `welten.js` (Kanto, Johto, Hoenn, Sinnoh, Unova, Kalos, Alola, Galar & Hisui,
+  Paldea). Gross-/Kleinschreibung, Leerzeichen, `_`, `-` und `&` spielen keine Rolle, also geht für
+  Galar & Hisui z.B. `Galar_Hisui_0870_Rare.jpg`.
 - NUMMER: 1 bis 9999, jede Nummer nur einmal. Das ist die Kartennummer im BrainDex (#0217).
-- SELTENHEIT: `G` gewöhnlich, `S` selten, `E` episch, `L` legendär
+- SELTENHEIT: `Common`, `Uncommon`, `Rare`, `Double_Rare`, `Ultra_Rare` oder `Hyper_Rare`
+  (mit Unterstrich statt Leerzeichen, Gross-/Kleinschreibung egal)
 - Format: am besten 5:7, etwa 600 × 840 Pixel, JPG mit rund 80–150 KB. Andere Formate werden zugeschnitten.
 
 **Schritte:**
@@ -152,21 +155,28 @@ Verwende Bilder, die du so veröffentlichen darfst.
   - Start: 3 Willkommens-Packs der ersten Welt
   - täglich: Tages-Pack (3 Karten) für die erste Runde, Fokus-Pack (3 Karten) für die Tagesaufgabe
   - neue Welt: 2 Willkommens-Packs
-  - Rang-Pack (6 Karten, mind. 1 epische) bei Gold, Diamant und Meister
+  - Rang-Pack (6 Karten, mind. 1 Double Rare) bei Gold, Diamant und Meister
   - Welten-Pack alle 3000 Punkte in einer Welt
   - 1×1: Meister-Pack für je 3 gemeisterte Rechnungen, Reihen-Pack für jede ganz gemeisterte Reihe
   - **Champion-Pack** (7 Karten) für jede komplette Welt, dazu 🏆 im BrainDex
-- **Legendär-Garantie:** spätestens im 20. Pack ohne Legendäre kommt eine, und zwar eine, die noch fehlt.
+- **Garantie:** spätestens im 20. Pack ohne Ultra Rare oder Hyper Rare kommt eine Ultra Rare, und zwar eine, die noch fehlt.
   Gegen Ende der Sammlung schon nach 5 Packs.
 - **Neu-Bonus:** Am Anfang kommt bei 10 % der Karten gezielt eine fehlende, gegen Ende bis 90 %.
-  Bei epischen und legendären Karten zählt er 2,5-fach. So ziehen sich die letzten Karten nicht ewig hin.
+  Ab Double Rare zählt er 2,5-fach. So ziehen sich die letzten Karten nicht ewig hin.
+- **Seltenheiten und Chancen** (Standard-Pack, Platz 1–3 / Platz 4 / Platz 5):
+  Common 70 / – / 45 %, Uncommon 27 / – / 40 %, Rare 2,4 / 86 / 10 %, Double Rare 0,45 / 11 / 3,6 %,
+  Ultra Rare 0,13 / 2,4 / 1,1 %, Hyper Rare 0,02 / 0,6 / 0,3 %. Abgestimmt auf etwa 45 % Common,
+  25 % Uncommon, 18 % Rare, 8 % Double Rare, 3 % Ultra Rare und 1 % Hyper Rare in der Sammlung.
+  Ist deine Verteilung deutlich anders, sollten die Chancen neu abgestimmt werden.
 - **Glanzkarten ✨:** etwa 1 von 200 Karten, mit Regenbogen-Folie. Zählen zusätzlich, werden nie eingeschmolzen.
 
 **Sternenstaub, Store, Vitrine**
-- Doppelte Karten kann er im BrainDex einschmelzen (G 5, S 15, E 40, L 150 ✦).
-- **Karten-Shop:** Jeden Tag 5 Karten ab Selten aus den offenen Welten, wenn möglich fehlende.
-  Kaufen mit Staub (S 60, E 200, L 600 ✦) oder Münzen (1000, 2500, 7500). Ab 80 % der Sammlung ist
-  täglich eine fehlende Legendäre dabei. Neu mischen kostet 50, 100, 200, dann 400 Münzen.
+- Doppelte Karten kann er im BrainDex einschmelzen (Common 5, Uncommon 10, Rare 20, Double Rare 50,
+  Ultra Rare 150, Hyper Rare 400 ✦).
+- **Karten-Shop:** Jeden Tag 5 Karten ab Rare aus den offenen Welten, wenn möglich fehlende.
+  Kaufen mit Staub (Rare 80, Double Rare 250, Ultra Rare 600, Hyper Rare 1500 ✦) oder Münzen
+  (1000, 2500, 7500, 15'000). Ab 80 % der Sammlung ist täglich eine fehlende Ultra Rare dabei
+  (oder, wenn keine mehr fehlt, eine Hyper Rare). Neu mischen kostet 50, 100, 200, dann 400 Münzen.
   Einzelne Karten gezielt aussuchen geht nicht.
 - **Vitrine:** 3 Lieblingskarten auf der Startseite.
 
