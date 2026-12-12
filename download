@@ -1,8 +1,0 @@
-# Diese Dateien gehören nicht auf die Webseite
-.git/
-.github/
-node_modules/
-wrangler.jsonc
-.assetsignore
-*.md
-*.zip
