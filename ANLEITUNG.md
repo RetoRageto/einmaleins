@@ -21,7 +21,7 @@ Sollen die Spiele nicht öffentlich erreichbar sein: siehe `CLOUDFLARE.md` (Anme
 1. **config.js:** Steht in deiner `config.js` auf GitHub schon `projectId` und `apiKey`, lade meine
    `config.js` nicht hoch (sie ist leer). Sonst die zwei Werte wie bisher eintragen.
 2. Im Repository **Add file → Upload files**. Die Ordner `core`, `studio` und `karten` sowie
-   `index.html`, `sw.js`, `ANLEITUNG.md` und `CLOUDFLARE.md` hineinziehen (geht mit Chrome, Edge oder Firefox). → **Commit changes**.
+   `index.html`, `sw.js`, `ANLEITUNG.md`, `CLOUDFLARE.md`, `wrangler.jsonc` und `.assetsignore` hineinziehen (geht mit Chrome, Edge oder Firefox). → **Commit changes**.
 3. Nicht mehr gebraucht und löschbar (Datei anklicken → **⋯** → **Delete file**):
    im Hauptordner `app.js`, `items.js`, `logic.js`, `style.css`, `sync.js` und, falls du ihn schon
    hochgeladen hattest, der ganze Ordner `monster/`.

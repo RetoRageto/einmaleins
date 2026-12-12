@@ -4,7 +4,7 @@ Danach sind beide Spiele nur noch nach einer Anmeldung erreichbar. Wer die Adres
 E-Mail-Adresse ein und bekommt einen Code zugeschickt. Hinein kommen nur Adressen, die du freigibst.
 Das GitHub-Repository wird privat, also sind auch Code und Kartenbilder nicht mehr öffentlich.
 
-**Kosten:** keine (Cloudflare Pages und Zero Trust im Gratis-Plan). **Zeit:** etwa eine Stunde.
+**Kosten:** keine (Cloudflare Workers und Zero Trust im Gratis-Plan). **Zeit:** etwa eine Stunde.
 **Ablauf:** Dateien bei Cloudflare hochladen → Anmeldung davorschalten → Geräte umziehen → GitHub privat schalten.
 
 > Die Menüs bei Cloudflare ändern sich ab und zu. Wenn ein Knopf etwas anders heisst, such nach dem
@@ -25,22 +25,28 @@ Das GitHub-Repository wird privat, also sind auch Code und Kartenbilder nicht me
 
 https://dash.cloudflare.com/sign-up → mit deiner E-Mail-Adresse registrieren und bestätigen.
 
-## 2. Die Spiele bei Cloudflare veröffentlichen
+## 2. Die Spiele bei Cloudflare veröffentlichen (als Worker)
 
-1. Im Dashboard **Workers & Pages** → **Create application** → Reiter **Pages** → **Connect to Git**.
-   (Bietet Cloudflare zuerst «Workers» an: Es muss **Pages** sein.)
-2. **GitHub verbinden** und die App «Cloudflare Workers and Pages» zulassen. Am besten nur für das
-   Repository `einmaleins` («Only select repositories»).
-3. Repository `einmaleins` wählen → **Begin setup**.
-4. Einstellungen:
-   - **Project name:** frei wählbar, z.B. `brainstack-familie`. Daraus wird die Adresse
-     `https://brainstack-familie.pages.dev`.
-   - **Production branch:** `main`
-   - **Framework preset:** `None`
-   - **Build command:** leer lassen
-   - **Build output directory:** leer lassen (falls ein Wert verlangt wird: `/`)
-5. **Save and Deploy**. Nach etwa einer Minute ist es fertig.
-6. Kurz testen: `https://NAME.pages.dev/` (Studio) und `https://NAME.pages.dev/karten/` (Brainstack).
+Cloudflare legt neue Projekte heute als **Worker** an; Pages lässt sich im Dashboard nicht mehr auswählen.
+Das ist kein Problem: Ein Worker kann die Spiele genauso ausliefern. Er braucht dafür die zwei Dateien
+`wrangler.jsonc` und `.assetsignore`, die im Hauptordner des Repositorys liegen (sind in der ZIP dabei).
+
+1. **Die zwei Dateien hochladen**, zusammen mit der neuesten Version (siehe `ANLEITUNG.md`). Die Datei
+   `.assetsignore` beginnt mit einem Punkt; in Windows ist sie eventuell nur sichtbar, wenn im Explorer
+   unter **Ansicht → Einblenden** «Ausgeblendete Elemente» angehakt ist.
+2. **Hast du schon einen Worker angelegt:** Im Dashboard **Workers & Pages** → deinen Worker öffnen.
+   Oben steht sein Name. In `wrangler.jsonc` muss bei `"name"` **genau dieser Name** stehen (ich habe
+   `brainstack` eingetragen). Wenn er anders heisst: Datei auf GitHub öffnen → Stift-Symbol → Namen ändern
+   → **Commit changes**.
+   Danach unter **Settings → Build** prüfen: Repository `einmaleins`, Branch `main`, **Build command** leer,
+   **Deploy command** `npx wrangler deploy`.
+3. **Noch keinen Worker oder neu anfangen:** **Workers & Pages** → **Create application** →
+   **Continue with GitHub** → Repository `einmaleins` wählen → als Namen `brainstack` eintragen
+   (gleich wie in `wrangler.jsonc`) → Build command leer, Deploy command `npx wrangler deploy` → **Deploy**.
+4. Nach etwa einer Minute ist der Worker fertig. Unter **Deployments** sieht man, ob es geklappt hat; bei
+   einem Fehler zeigt **View build** das Protokoll (schick mir dann einen Screenshot).
+5. Testen: Die Adresse steht beim Worker oben, etwa `https://brainstack.DEINNAME.workers.dev`.
+   Studio: diese Adresse; Brainstack: dieselbe mit `/karten/` dahinter.
    Im Moment sind sie noch öffentlich, das ändert Schritt 4.
 
 Ab jetzt gilt: Jede Änderung, die du auf GitHub hochlädst, veröffentlicht Cloudflare automatisch.
@@ -57,21 +63,15 @@ Ab jetzt gilt: Jede Änderung, die du auf GitHub hochlädst, veröffentlicht Clo
 
 ## 4. Anmeldung vor die Seite schalten
 
-1. **Workers & Pages** → dein Projekt → **Settings** → bei **Access policy** auf **Enable** klicken.
-   Damit legt Cloudflare eine Anmelde-Regel an, vorerst nur für Vorschau-Versionen.
-2. Daneben **Manage** wählen. Du landest in Zero Trust bei **Access → Applications**.
-3. Die Anwendung deines Projekts öffnen → **Configure** (bzw. **Edit**).
-4. Unter **Public hostname** / **Application domain** steht als Subdomain ein `*`. Das `*` **löschen**,
-   sodass dort nur noch `NAME.pages.dev` steht. Speichern.
-   Jetzt ist die echte Adresse geschützt, nicht nur die Vorschau.
-5. **Session Duration** (Sitzungsdauer) in derselben Anwendung auf **1 month** stellen. Dann müsst ihr
-   euch nur einmal im Monat neu anmelden.
-6. Bei **Policies** die Regel öffnen und festlegen, wer hinein darf:
-   **Include → Emails →** die E-Mail-Adressen eintragen (deine, die deiner Frau, eventuell die der Kinder).
-   Speichern.
-7. Optional: Zurück im Pages-Projekt unter **Settings** die Access policy nochmals einschalten.
-   Damit sind auch Vorschau-Versionen geschützt (die entstehen nur, wenn du auf GitHub andere Zweige
-   als `main` benutzt).
+1. **Workers & Pages** → deinen Worker → **Settings → Domains & Routes**.
+2. Beim Eintrag **workers.dev** auf **Enable Cloudflare Access** klicken (je nach Version auch beim Worker
+   oben unter **Access**). Als Regel die E-Mail-Adressen wählen bzw. eintragen, die hinein dürfen
+   (deine, die deiner Frau, eventuell die der Kinder).
+3. Im selben Bereich bei **Preview URLs** die Vorschau-Adressen **ausschalten** (Disable) oder ebenfalls
+   mit Access schützen. Sonst wäre jede Version zusätzlich unter einer zufälligen Vorschau-Adresse offen.
+4. **Sitzungsdauer:** Im Dashboard **Zero Trust → Access → Applications** die Anwendung deines Workers
+   öffnen → **Configure** → **Session Duration** auf **1 month**. Dann müsst ihr euch nur einmal im
+   Monat neu anmelden. Hier kannst du später auch Personen hinzufügen oder entfernen (**Policies**).
 
 **Testen:** Die Adresse in einem privaten Browserfenster öffnen. Es muss die Cloudflare-Anmeldeseite
 kommen. E-Mail eingeben → Code aus der Mail eintippen → das Spiel startet.
@@ -80,7 +80,7 @@ kommen. E-Mail eingeben → Code aus der Mail eintippen → das Spiel startet.
 
 Die neue Adresse ist für das Handy eine neue App. Pro Gerät und Spiel einmal:
 
-1. Die neue Adresse öffnen (Brainstack: `https://NAME.pages.dev/karten/`) und anmelden.
+1. Die neue Adresse öffnen (Brainstack: `https://brainstack.DEINNAME.workers.dev/karten/`) und anmelden.
 2. Zum Startbildschirm hinzufügen (Android: ⋮ → «App installieren», iPhone: Teilen → «Zum Home-Bildschirm»).
 3. **Über das neue Symbol öffnen** → **Eltern** → PIN eingeben (die alte gilt erst nach dem Verbinden wieder)
    → Familiencode einfügen → **Verbinden**. Der ganze Stand ist wieder da.
@@ -88,7 +88,7 @@ Die neue Adresse ist für das Handy eine neue App. Pro Gerät und Spiel einmal:
 
 **Wer meldet sich bei den Kindern an?** Am einfachsten du: Du gibst auf ihrem Gerät deine E-Mail-Adresse
 ein und tippst den Code ein. Nach einem Monat fragt die Seite wieder. Sollen sie das selbst können,
-trägst du in Schritt 4.6 auch ihre Adressen ein.
+trägst du in Schritt 4.2 auch ihre Adressen ein.
 
 Ohne Internet laufen die Spiele wie bisher weiter. Nach Ablauf des Monats kommt beim nächsten Öffnen
 mit Internet die Anmeldeseite.
@@ -110,5 +110,5 @@ Cloudflare hat über die GitHub-App weiterhin Zugriff und veröffentlicht Änder
 - **Updates:** Wie bisher auf GitHub hochladen. Cloudflare veröffentlicht nach etwa einer Minute.
 - **Firebase** muss nicht angepasst werden. Der Spielstand liegt weiterhin dort und ist nur mit dem
   Familiencode erreichbar (ohne Bilder und ohne Namen).
-- **Neue Person freischalten oder sperren:** Zero Trust → Access → Applications → Projekt → Policies.
+- **Neue Person freischalten oder sperren:** Zero Trust → Access → Applications → Worker → Policies.
 - **Code kommt nicht an:** im Spam-Ordner nachsehen. Ein Code gilt nur einmal und etwa 10 Minuten.

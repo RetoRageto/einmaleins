@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karten-Werkzeug · Brainstack</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{--bg:#0d1020;--card:#161a30;--ink:#eef0ff;--muted:#8e95ba;--accent:#7c5cff;--good:#34d399;--bad:#f87171;--warn:#fbbf24;--line:#2a3058}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  main{max-width:760px;margin:0 auto;padding:24px 16px 60px;display:flex;flex-direction:column;gap:14px}
+  h1{margin:0;font-size:1.6rem}h2{margin:0 0 6px;font-size:1.05rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .muted{color:var(--muted)}code{background:#0f1328;padding:1px 6px;border-radius:6px}
+  label.pick{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:11px 16px;border-radius:12px;cursor:pointer;margin:4px 6px 4px 0}
+  label.pick input{display:none}
+  button{font:inherit;font-weight:700;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:11px 16px;cursor:pointer}
+  button:disabled{opacity:.4;cursor:default}
+  table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right}td:first-child,th:first-child{text-align:left}
+  .ok{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+  ul{margin:6px 0 0;padding-left:20px;max-height:220px;overflow:auto}
+  .bar{height:10px;background:#0b0e1d;border-radius:99px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7c5cff,#22d3ee)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Karten-Werkzeug</h1>
+  <div class="card">
+    <h2>1. Bilder wählen</h2>
+    <p class="muted">Dateinamen nach dem Schema <code>REGION_NUMMER_SELTENHEIT.jpg</code>, zum Beispiel <code>Unova_0629_Common.jpg</code> oder <code>Galar_Hisui_0870_Double_Rare.jpg</code>.
+      REGION = Name der Welt aus <code>welten.js</code> (Leerzeichen, &amp; und Gross-/Kleinschreibung egal), NUMMER 1–9999 (jede Nummer nur einmal), SELTENHEIT <b>Common</b>, <b>Uncommon</b>, <b>Rare</b>, <b>Double_Rare</b>, <b>Ultra_Rare</b> oder <b>Hyper_Rare</b> (Gross-/Kleinschreibung egal).
+      Format am besten 5:7, etwa 600 × 840 Pixel. Die Bilder bleiben auf deinem Computer, nichts wird hochgeladen.</p>
+    <label class="pick">Ordner wählen<input type="file" id="dir" webkitdirectory multiple></label>
+    <label class="pick">oder Dateien wählen<input type="file" id="files" multiple accept="image/*"></label>
+  </div>
+  <div class="card" id="report" hidden></div>
+  <div class="card" id="build" hidden>
+    <h2>2. Paket erstellen</h2>
+    <p class="muted">Erstellt eine ZIP-Datei mit <code>cards.js</code> (Kartenliste) und dem Ordner <code>mini/</code> (kleine Vorschaubilder fürs BrainDex).</p>
+    <button id="go">Paket erstellen</button>
+    <div class="bar"><i id="prog"></i></div>
+    <p class="muted" id="status"></p>
+  </div>
+  <div class="card">
+    <h2>3. Hochladen (in den Ordner <code>karten/</code> im Repository)</h2>
+    <ul class="muted">
+      <li>deine Original-Bilder in den Ordner <code>karten/bilder/</code></li>
+      <li>den Ordner <code>mini/</code> aus der ZIP nach <code>karten/mini/</code></li>
+      <li><code>cards.js</code> aus der ZIP ersetzt <code>karten/cards.js</code></li>
+    </ul>
+    <p class="muted">Kommen später Karten dazu: alle Bilder (alte und neue) nochmals hier durchlaufen lassen und die neue <code>cards.js</code> hochladen. Der Spielstand bleibt erhalten, er merkt sich die Kartennummern.</p>
+  </div>
+</main>
+<script src="welten.js"></script>
+<script>
+'use strict';
+const NAME_RE = /^(.+?)_(\d{1,4})_(common|uncommon|rare|double_rare|ultra_rare|hyper_rare)\.(jpe?g|png|webp)$/i;
+const squash = s => String(s).toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+const worldOf = t => /^\d{1,2}$/.test(t) ? Number(t) : ((window.WELTEN || []).find(w => squash(w.name) === squash(t)) || {}).nr || null;
+const RN = { C: 'Common', U: 'Uncommon', R: 'Rare', RR: 'Double Rare', UR: 'Ultra Rare', HR: 'Hyper Rare' };
+const TI = Object.keys(RN), FROM = { common: 'C', uncommon: 'U', rare: 'R', double_rare: 'RR', ultra_rare: 'UR', hyper_rare: 'HR' };
+const zero = () => Object.fromEntries(TI.map(k => [k, 0]));
+const wn = nr => ((window.WELTEN || []).find(w => w.nr === nr) || {}).name ? `Welt ${nr}: ${(window.WELTEN || []).find(w => w.nr === nr).name}` : `Welt ${nr} (nicht in welten.js)`;
+let valid = [];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function check(list) {
+  const imgs = [...list].filter(f => /\.(jpe?g|png|webp)$/i.test(f.name));
+  const bad = [], dup = [], byN = {}, big = [];
+  valid = [];
+  imgs.forEach(f => {
+    const m = f.name.match(NAME_RE);
+    if (!m) return bad.push(f.name);
+    const set = worldOf(m[1]);
+    if (set == null) return bad.push(`${f.name} (Region «${m[1]}» unbekannt)`);
+    const n = Number(m[2]);
+    if (byN[n]) return dup.push(`${f.name} (Nummer ${n} schon bei ${byN[n].name})`);
+    byN[n] = f;
+    if (f.size > 400 * 1024) big.push(`${f.name} (${Math.round(f.size / 1024)} KB)`);
+    valid.push({ f, set, n, r: FROM[m[3].toLowerCase()] });
+  });
+  valid.sort((a, b) => a.n - b.n);
+  const sets = {};
+  valid.forEach(v => { const s = sets[v.set] = sets[v.set] || zero(); s[v.r]++; });
+  const nums = valid.map(v => v.n), gaps = [];
+  if (nums.length) for (let i = nums[0]; i <= nums[nums.length - 1] && gaps.length < 30; i++) if (!byN[i]) gaps.push(i);
+  const tot = zero();
+  Object.values(sets).forEach(s => Object.keys(tot).forEach(k => { tot[k] += s[k]; }));
+  const rep = document.getElementById('report');
+  rep.hidden = false;
+  rep.innerHTML = `<h2>Prüfung</h2>
+    <p><span class="ok">✓ ${valid.length} Karten erkannt</span>${bad.length ? ` · <span class="bad">✗ ${bad.length} falsche Namen</span>` : ''}${dup.length ? ` · <span class="bad">✗ ${dup.length} doppelte Nummern</span>` : ''}</p>
+    ${valid.length ? `<table><tr><th>Welt</th>${TI.map(k => `<th>${RN[k]}</th>`).join('')}<th>Total</th></tr>
+      ${Object.entries(sets).sort((a, b) => a[0] - b[0]).map(([s, c]) => `<tr><td>${esc(wn(Number(s)))}</td>${TI.map(k => `<td>${c[k]}</td>`).join('')}<td>${TI.reduce((a, k) => a + c[k], 0)}</td></tr>`).join('')}
+      <tr><th>Alle</th>${TI.map(k => `<th>${tot[k]}</th>`).join('')}<th>${valid.length}</th></tr></table>` : ''}
+    ${bad.length ? `<p class="bad">Diese Namen passen nicht zum Schema und werden ignoriert:</p><ul>${bad.map(b => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
+    ${dup.length ? `<p class="bad">Doppelte Nummern (nur die erste zählt):</p><ul>${dup.map(b => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
+    ${gaps.length ? `<p class="warn">Lücken in der Nummerierung (kein Fehler, nur zur Info): ${gaps.join(', ')}${gaps.length >= 30 ? ' …' : ''}</p>` : ''}
+    ${big.length ? `<p class="warn">Grosse Dateien (über 400 KB, laden auf dem Handy langsam):</p><ul>${big.slice(0, 50).map(b => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
+    ${TI.slice(1).some(k => !tot[k]) && valid.length ? '<p class="warn">Achtung: Es fehlt mindestens eine Seltenheit ganz. Packs nehmen dann die nächstniedrigere.</p>' : ''}`;
+  document.getElementById('build').hidden = !valid.length;
+  document.getElementById('status').textContent = '';
+  document.getElementById('prog').style.width = '0';
+}
+document.getElementById('dir').addEventListener('change', e => check(e.target.files));
+document.getElementById('files').addEventListener('change', e => check(e.target.files));
+
+// Vorschaubild 240 px breit
+async function thumb(file) {
+  const bmp = await createImageBitmap(file);
+  const w = 240, h = Math.round(bmp.height * w / bmp.width);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(bmp, 0, 0, w, h);
+  const ratio = bmp.width / bmp.height; bmp.close && bmp.close();
+  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.82));
+  return { data: new Uint8Array(await blob.arrayBuffer()), ratio };
+}
+
+// ZIP ohne Kompression (Bilder sind schon komprimiert)
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = d => { let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zip(entries) {
+  const enc = new TextEncoder(), parts = [], central = [];
+  let off = 0;
+  const u16 = v => [v & 255, (v >>> 8) & 255], u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+  entries.forEach(({ name, data }) => {
+    const nb = enc.encode(name), crc = crc32(data);
+    const head = [...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nb.length), ...u16(0)];
+    parts.push(new Uint8Array(head), nb, data);
+    central.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nb.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), nb);
+    off += head.length + nb.length + data.length;
+  });
+  const csize = central.reduce((a, p) => a + p.length, 0);
+  const end = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(entries.length), ...u16(entries.length), ...u32(csize), ...u32(off), ...u16(0)]);
+  return new Blob([...parts, ...central, end], { type: 'application/zip' });
+}
+
+document.getElementById('go').addEventListener('click', async e => {
+  const btn = e.target, status = document.getElementById('status'), prog = document.getElementById('prog');
+  btn.disabled = true;
+  const entries = [], odd = [];
+  for (let i = 0; i < valid.length; i++) {
+    const v = valid[i];
+    try {
+      const t = await thumb(v.f);
+      if (Math.abs(t.ratio - 5 / 7) > 0.04) odd.push(v.f.name);
+      entries.push({ name: 'mini/' + v.f.name, data: t.data });
+    } catch (err) { odd.push(v.f.name + ' (nicht lesbar)'); }
+    prog.style.width = ((i + 1) / valid.length * 100) + '%';
+    status.textContent = `Vorschaubilder: ${i + 1} von ${valid.length}`;
+  }
+  const js = `// Liste der Karten, erzeugt mit dem Karten-Werkzeug am ${new Date().toLocaleString('de-CH')}.\n// Schema: REGION_NUMMER_SELTENHEIT.jpg (Common, Uncommon, Rare, Double_Rare, Ultra_Rare, Hyper_Rare)\nwindow.CARDS = [\n${valid.map(v => '  ' + JSON.stringify(v.f.name)).join(',\n')}\n];\n`;
+  entries.unshift({ name: 'cards.js', data: new TextEncoder().encode(js) });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(zip(entries)); a.download = 'karten-paket.zip'; a.click();
+  status.innerHTML = `Fertig: <b>karten-paket.zip</b> mit ${valid.length} Karten wurde heruntergeladen.` +
+    (odd.length ? `<br><span class="warn">Nicht im Format 5:7 (werden im Spiel zugeschnitten): ${odd.slice(0, 20).map(esc).join(', ')}${odd.length > 20 ? ' …' : ''}</span>` : '');
+  btn.disabled = false;
+});
+</script>
+</body>
+</html>
