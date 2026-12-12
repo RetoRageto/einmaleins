@@ -33,6 +33,7 @@
     RANG_PACKS: [2, 4, 5],                 // Rang-Pack bei Gold, Diamant und Meister
     MEISTER_EVERY: 3,                      // 1×1: ein Meister-Pack je 3 gemeisterte Rechnungen
     STEP: 3000,                            // alle 3000 Punkte (erstmals erreicht) ein Welten-Pack
+    PAID_ROUNDS_PER_WORLD: 3,              // volle Münzen für die ersten 3 Runden pro Welt und Tag, danach die Hälfte
     MEISTER_FACTOR: 0.5,                   // Münz-Faktor sinkt auf die Hälfte, wenn eine Welt Rang Meister hat (1×1: gemeisterte Rechnung)
     FOCUS_FACTOR: 1.5,                     // Fokus-Welt (Eltern): zusätzlicher Münz-Faktor
     QUEST_ROUNDS: 2,                       // Tagesaufgabe: so viele Runden in der Fokus-Welt → Welten-Pack
@@ -123,6 +124,10 @@
     return d[id];
   }
   const bump = () => { me().v++; };
+  // Runden heute in einer Welt (alle Geräte zusammen)
+  const dayNow = () => L.dayKey(nowSwiss());
+  const roundsToday = w => Object.values(col().dev).reduce((a, r) => a + (r.dd && r.dd.d === dayNow() ? r.dd.c[w] || 0 : 0), 0);
+  const paidLeft = w => Math.max(0, CFG.PAID_ROUNDS_PER_WORLD - roundsToday(w));
   function inv() {
     const count = {}, glanz = {};
     let dust = 0;
@@ -374,7 +379,7 @@
     }
     const r = rankInfo(w), fx = worldFactor(w), foc = focusW() === w, done = complete(w, I);
     return `<div class="world${foc ? ' focus' : ''}"><div class="wtop"><b>${done ? '🏆 ' : ''}${wname(w)}</b><span class="muted">${topicName(w)}</span>${rankBadge(r)}</div>
-      <div class="wmeta"><span class="fx">🪙 ${fmtF(fx)}</span>${foc ? `<span class="fx foc">🎯 Fokus · heute ${Math.min(questDone(), CFG.QUEST_ROUNDS)}/${CFG.QUEST_ROUNDS} Runden</span>` : ''}</div>
+      <div class="wmeta"><span class="fx">🪙 ${fmtF(fx)}</span><span class="fx${paidLeft(w) ? '' : ' half'}">${paidLeft(w) ? `heute noch ${paidLeft(w)} ${paidLeft(w) === 1 ? 'Runde' : 'Runden'} volle Münzen` : 'heute halbe Münzen'}</span>${foc ? `<span class="fx foc">🎯 Fokus · heute ${Math.min(questDone(), CFG.QUEST_ROUNDS)}/${CFG.QUEST_ROUNDS} Runden</span>` : ''}</div>
       <div class="bar rankbar"><i style="width:${Math.min(1, r.frac) * 100}%"></i></div>
       <div class="row"><span class="muted">${r.goal != null ? `${r.now} / ${r.goal} ${r.unit} bis ${CFG.RANKS[r.i + 1]}` : 'Höchster Rang erreicht'}${cards.length ? ` · ${have}/${cards.length} Karten` : ''}</span>
         ${playable(w) ? `<button class="small go" data-play="${w}">Spielen</button>` : ''}</div></div>`;
@@ -389,14 +394,15 @@
     C.store.set('kx-last', String(w));
     const before = rankInfo(w);
     const f = worldFactor(w);
-    if (topic(w) === 'einmaleins') return C.play({ praise, done: (s, info) => done(w, s, info, before),
+    const reduced = paidLeft(w) === 0;
+    if (topic(w) === 'einmaleins') return C.play({ praise, reduced, done: (s, info) => done(w, s, info, before),
       factor: item => f * (L.factOf(st(), item.key).m ? CFG.MEISTER_FACTOR : 1) });
     const factor = st().settings.barSec / 5;
     let d = 0;
     CFG.DIFF_POINTS.forEach((t, j) => { if (hiPoints(w) >= t) d = j; });
     const tasks = A.round(topic(w), st().settings.roundLen, CFG.LEVELS_BY_DIFF[d], factor);
     C.play({
-      tasks, minus: true, comma: ['brueche', 'prozent'].includes(topic(w)), praise, factor: () => f,
+      tasks, reduced, minus: true, comma: ['brueche', 'prozent'].includes(topic(w)), praise, factor: () => f,
       grade: (t, ok, ms) => {
         const m = me(), P = CFG.POINTS;
         // Punkte: richtig = 3 + Stufe; der Zeitanteil (tw) davon nur, wenn innerhalb des Zeitbalkens
@@ -412,6 +418,8 @@
   }
   function done(w, stats, info, before) {
     const m = me(); m.wr[w] = (m.wr[w] || 0) + 1;
+    if (!m.dd || m.dd.d !== dayNow()) m.dd = { d: dayNow(), c: {} };
+    m.dd.c[w] = (m.dd.c[w] || 0) + 1;
     const got = [];
     const td = today();
     if (td && w === focusW()) {
@@ -436,7 +444,7 @@
         <p>${rankBadge(after)} ${topic(w) === 'einmaleins' ? `${after.now} ★` : `${after.now} Punkte <span class="${diff >= 0 ? 'good' : 'bad'}">(${diff >= 0 ? '+' : '−'}${Math.abs(diff)})</span>`}</p>
         ${info.firstToday ? '<p>Tagesbonus kassiert 🔥</p>' : ''}
         ${stats.stars ? `<p>⭐ ${stats.stars} neu gemeistert</p>` : ''}
-        ${info.reduced ? '<p class="muted">Bonusrunde: nach 4 Runden am Tag gibt es die halbe Menge Münzen.</p>' : ''}
+        ${info.reduced ? `<p class="muted">Bonusrunde: nach ${CFG.PAID_ROUNDS_PER_WORLD} Runden pro Welt und Tag gibt es die halbe Menge Münzen. In einer anderen Welt gibt es wieder volle Münzen.</p>` : ''}
         ${got.map(g => `<p class="gift">${g}</p>`).join('')}
       </div>
       ${wc ? `<button class="primary" data-go="mypacks">🎁 Packs öffnen (${wc})</button>` : canBuy ? `<button class="primary" data-go="shop">🛒 Pack kaufen</button>` : ''}
@@ -687,7 +695,8 @@
         Rang-Pack bei ${CFG.RANG_PACKS.map(i => CFG.RANKS[i]).join(', ')}, alle ${CFG.STEP} Punkte ein Welten-Pack.</p></div>
       <div class="card"><h2>Münz-Faktor</h2><p class="muted">Schwere Welten bringen mehr Münzen pro Antwort: ${WORLDS.map(w => `${wname(w)} ${fmtF(baseFactor(w))}`).join(' · ')}.
         In der 🎯 Fokus-Welt (von den Eltern gewählt) gibt es zusätzlich ${fmtF(CFG.FOCUS_FACTOR)} und täglich ein Fokus-Pack für ${CFG.QUEST_ROUNDS} Runden.
-        Ab Rang Meister halbiert sich der Faktor einer Welt, im 1×1 bringen gemeisterte Rechnungen nur die Hälfte.</p></div>
+        Ab Rang Meister halbiert sich der Faktor einer Welt, im 1×1 bringen gemeisterte Rechnungen nur die Hälfte.
+        Volle Münzen gibt es für die ersten ${CFG.PAID_ROUNDS_PER_WORLD} Runden pro Welt und Tag, danach die Hälfte. Eine andere Welt bringt wieder volle Münzen.</p></div>
       <div class="card"><h2>Münzen &amp; Packs</h2><p class="muted">Jede richtige Antwort bringt Münzen, je schneller, desto mehr. Standard-Pack ${CFG.PACK_PRICE} 🪙 (alle offenen Welten), Welten-Pack ${CFG.WORLD_PACK_PRICE} 🪙 (nur eine Welt).
         Gratis: Tages-Pack (3 Karten) für die erste Runde des Tages, Meister-Pack für je ${CFG.MEISTER_EVERY} gemeisterte 1×1-Rechnungen, Reihen-Pack für jede ganz gemeisterte Reihe, Champion-Pack für jede komplette Welt.</p></div>
       <div class="card"><h2>Seltenheit</h2><p class="muted">${Object.values(D.RARITY).map(r => `<b style="color:${r.color}">${r.name}</b>`).join(' · ')}<br>

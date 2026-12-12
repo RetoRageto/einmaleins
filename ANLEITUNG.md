@@ -139,7 +139,8 @@ Verwende Bilder, die du so veröffentlichen darfst.
   zusätzlich ×1,5 und täglich eine **Tagesaufgabe** (2 Runden) mit einem Fokus-Pack.
 - Weniger für Gekonntes: Ab Rang Meister halbiert sich der Faktor einer Welt, im 1×1 bringen gemeisterte
   Rechnungen nur die Hälfte.
-- Wie im Studio gibt es ab der 5. Runde am Tag die halbe Menge.
+- Volle Münzen gibt es für die ersten 3 Runden **pro Welt** und Tag, danach die halbe Menge. Wer die Welt wechselt,
+  bekommt dort wieder volle Münzen. Auf jeder Welt-Karte steht, wie viele volle Runden heute noch übrig sind.
 
 **Packs**
 - Startseite: oben die Vitrine, darunter **Los geht's!** (führt zur Welten-Auswahl, zuletzt gespielte Welt zuoberst)

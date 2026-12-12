@@ -122,7 +122,8 @@
     opts = opts || {};
     const keys = opts.tasks ? opts.tasks.map(t => t.key) : opts.queue ? opts.queue.slice() : L.buildRound(state, nowD());
     const queue = opts.tasks ? opts.tasks.map(task => ({ key: task.key, task, retry: false })) : keys.map(key => ({ key, retry: false }));
-    const reduced = L.roundsOn(state, L.dayKey(nowD())) >= L.PAID_ROUNDS_PER_DAY;
+    // reduced: halbe Münzen (Standard: ab der 5. Runde des Tages; das Theme kann es selbst bestimmen)
+    const reduced = opts.reduced != null ? !!opts.reduced : L.roundsOn(state, L.dayKey(nowD())) >= L.PAID_ROUNDS_PER_DAY;
     const stats = { right: 0, total: 0, coins: 0, stars: 0, mastered: [], keys: keys.slice() };
     let i = 0;
 

@@ -1,6 +1,6 @@
 // 1×1 Studio offline: zuerst das Netz, sonst die gespeicherte Kopie.
 // Der Ordner karten/ hat einen eigenen Service Worker.
-const CACHE = 'einmaleins-v12';
+const CACHE = 'einmaleins-v13';
 const FILES = ['./', 'index.html', 'config.js', 'core/base.css', 'core/logic.js', 'core/sync.js', 'core/engine.js',
   'core/scene.js', 'studio/items.js', 'studio/theme.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
