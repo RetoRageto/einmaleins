@@ -54,7 +54,7 @@ Die Datei `karten/welten.js` bestimmt Nummer, Name, Mathe-Thema und Münz-Faktor
 | Nr. | Welt | Thema (`thema`) | Münz-Faktor |
 |---|---|---|---|
 | 1 | Kanto | 1×1 (`einmaleins`) | ×1 |
-| 2 | Johto | Brüche, Dezimalzahlen, Prozente umwandeln (`brueche`) | ×1,5 |
+| 2 | Johto | Primzahlen, ggT, kgV, Brüche, Dezimalzahlen, Prozente umwandeln (`brueche`) | ×1,5 |
 | 3 | Hoenn | Negative Zahlen (`negativ`) | ×1,5 |
 | 4 | Sinnoh | Rechenregeln: Punkt vor Strich, Klammern, Potenzen (`regeln`) | ×2 |
 | 5 | Unova | Variablen: Einsetzen (`variablen`) | ×2 |
@@ -116,7 +116,7 @@ Verwende Bilder, die du so veröffentlichen darfst.
   | 1×1 | – (wie im Studio) | 100 % |
   | Negative Zahlen | 30 % | 70 % |
   | Rechenregeln | 40 % | 60 % |
-  | Brüche & Prozente | 50 % | 50 % |
+  | Teiler, Brüche & Prozente | 50 % | 50 % |
   | Variablen, Terme | 60 % | 40 % |
   | Gleichungen I | 70 % | 30 % |
   | Gleichungen II, Prozent & Text | 75 % | 25 % |

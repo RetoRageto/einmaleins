@@ -35,10 +35,67 @@
   }
   const eqAsk = eq => small('Löse nach x auf') + eq + '<small>x = ?</small>';
 
-  // ---------- Brüche, Dezimalzahlen, Prozente ----------
+  // ---------- Teiler: Primzahlen, ggT, kgV (Vorbereitung fürs Kürzen und Gleichnamig machen) ----------
+  const PRIMES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113];
+  const isPrime = v => PRIMES.includes(v);
+  function factors(v) { const out = []; for (let d = 2; v > 1; d++) while (v % d === 0) { out.push(d); v /= d; } return out; }
+  const pf = v => factors(v).join(' · ');
+  const lcm = (a, b) => a * b / gcd(a, b);
+  function ggtTask(a, b, hint) {
+    const fa = factors(a), fb = factors(b).slice(), common = [];
+    fa.forEach(f => { const i = fb.indexOf(f); if (i >= 0) { common.push(f); fb.splice(i, 1); } });
+    const g = gcd(a, b);
+    return { q: (hint ? small('grösster gemeinsamer Teiler') : '') + `ggT(${a}, ${b}) = ?`, a: g,
+      sol: `${a} = ${pf(a)}, ${b} = ${pf(b)} → gemeinsam ${common.length > 1 ? common.join(' · ') + ' = ' + g : g}` };
+  }
+  function kgvTask(nums, hint) {
+    const v = nums.reduce(lcm), big = Math.max(...nums);
+    const sol = nums.length === 2 && v / big <= 6
+      ? `Vielfache von ${big}: ${Array.from({ length: v / big }, (_, i) => big * (i + 1)).join(', ')} → ${v} ist das erste, das auch durch ${nums.find(x => x !== big) || big} teilbar ist`
+      : `${nums.map(x => `${x} = ${pf(x)}`).join(', ')} → jeden Faktor so oft wie nötig: ${pf(v)} = ${v}`;
+    return { q: (hint ? small('kleinstes gemeinsames Vielfaches') : '') + `kgV(${nums.join(', ')}) = ?`, a: v, sol };
+  }
+  function coprimePair(max) { let x, y; do { x = R(1, max); y = R(1, max); } while (x === y || gcd(x, y) !== 1); return [x, y]; }
+  function teiler(l) {
+    const k = R(1, 3);
+    if (l === 1) {
+      if (k === 1) { const [x, y] = coprimePair(5), m = R(2, 6); return ggtTask(m * x, m * y, true); }
+      if (k === 2) return kgvTask(pick([[2, 3], [2, 5], [3, 4], [2, 6], [3, 5], [4, 6], [4, 5], [3, 6], [2, 7]]), true);
+      const s = R(2, 30), nx = PRIMES.find(q => q > s);
+      return { q: `Nächste Primzahl nach ${s}?`, a: nx, sol: `${nx} ist nur durch 1 und ${nx} teilbar${nx - s > 1 ? `; ${Array.from({ length: nx - s - 1 }, (_, i) => s + 1 + i).join(', ')} nicht` : ''}` };
+    }
+    if (l === 2) {
+      if (k === 1) { const [x, y] = coprimePair(6), m = R(3, 12); return ggtTask(m * x, m * y, true); }
+      if (k === 2) return kgvTask(pick([[4, 6], [6, 8], [6, 9], [4, 10], [8, 12], [6, 10], [9, 12], [10, 15], [3, 8], [5, 6]]), true);
+      const v = pick([25, 35, 49, 55, 65, 77, 85, 91, 95]), sp = factors(v)[0];
+      return { q: `Kleinster Primfaktor von ${v}?`, a: sp, sol: `${v} ist nicht durch 2 und 3 teilbar${sp > 5 ? ' und nicht durch 5' : ''}: ${v} = ${sp} · ${v / sp}` };
+    }
+    if (l === 3) {
+      if (k === 1) { const [x, y] = coprimePair(8), m = R(6, 18); return ggtTask(m * x, m * y); }
+      if (k === 2) return kgvTask(pick([[12, 18], [8, 14], [10, 12], [15, 20], [12, 16], [14, 21], [16, 24], [9, 15], [8, 20]]));
+      let v, f; do { f = Array.from({ length: R(3, 4) }, () => pick([2, 2, 3, 3, 5, 7])).sort((a, b) => a - b); v = f.reduce((a, b) => a * b); } while (v > 300);
+      const hide = R(0, f.length - 1), shown = f.map((x, i) => i === hide ? '?' : x).join(' · ');
+      return { q: small('Primfaktoren') + `${v} = ${shown}`, a: f[hide], sol: `${v} = ${f.join(' · ')}` };
+    }
+    if (l === 4) {
+      if (k === 1) { const [x, y] = coprimePair(9), m = R(8, 25); return ggtTask(m * x, m * y); }
+      if (k === 2) return kgvTask(pick([[18, 24], [14, 35], [12, 30], [20, 28], [15, 25], [16, 36], [21, 28], [24, 40]]));
+      const big = pick([11, 13, 17, 19, 23]), v = big * pick([2, 3, 4, 5, 6, 9, 10]);
+      return { q: `Grösster Primfaktor von ${v}?`, a: big, sol: `${v} = ${pf(v)}` };
+    }
+    if (k === 1) { const [x, y] = coprimePair(12), m = R(9, 30); return ggtTask(m * x, m * y); }
+    if (k === 2) return kgvTask(pick([[4, 6, 9], [6, 8, 12], [3, 4, 10], [6, 10, 15], [4, 9, 12], [8, 12, 18], [5, 6, 8]]));
+    const lo = pick([20, 30, 40, 50, 60, 70, 80, 90]), cnt = PRIMES.filter(q => q > lo && q < lo + 20);
+    return { q: long(`Wie viele Primzahlen liegen zwischen ${lo} und ${lo + 20}?`), a: cnt.length, sol: cnt.join(', ') };
+  }
+
+  // ---------- Teiler, Brüche, Dezimalzahlen, Prozente ----------
+  // Anteil Teiler-Aufgaben je Stufe (Rest: Brüche/Prozente)
+  const TEILER_SHARE = [0, 0.45, 0.4, 0.3, 0.2, 0.15];
   const BRUECHE = {
-    name: 'Brüche & Prozente', tw: 0.5, bar: [0, 15, 20, 25, 30, 35],
-    make(l) {
+    name: 'Teiler, Brüche & Prozente', tw: 0.5, bar: [0, 15, 20, 25, 30, 35],
+    make(l) { return coin(TEILER_SHARE[l]) ? teiler(l) : BRUECHE.frac(l); },
+    frac(l) {
       if (l === 1) {
         if (coin()) { const d = pick([2, 3, 4, 5, 10]), N = d * R(2, 12); return { q: `${fr(1, d)} von ${N}`, a: N / d, sol: `${N} : ${d} = ${N / d}` }; }
         const v = pick([0.5, 0.25, 0.75, 0.1, 0.2, 0.3, 0.4, 0.6, 0.7, 0.8, 0.9, 0.05]);
@@ -74,7 +131,7 @@
         const [d1, d2] = pick([[2, 3], [3, 4], [2, 5], [4, 6], [3, 5], [4, 10], [6, 8]]), q = d1 * d2 / gcd(d1, d2);
         const a1 = R(1, d1 - 1), a2 = R(1, d2 - 1), plus = coin(0.6);
         const num = plus ? a1 * q / d1 + a2 * q / d2 : a1 * q / d1 - a2 * q / d2;
-        if (num <= 0) return BRUECHE.make(5);
+        if (num <= 0) return BRUECHE.frac(5);
         return { q: `${fr(a1, d1)} ${plus ? '+' : '−'} ${fr(a2, d2)} = ${fr('?', q)}`, a: num, sol: `Gleichnamig machen: ${fr(a1 * q / d1, q)} ${plus ? '+' : '−'} ${fr(a2 * q / d2, q)} = ${fr(num, q)}` };
       }
       const B = pick([20, 25, 40, 50, 60, 80, 120, 200]), pc = pick([5, 10, 15, 20, 25, 30, 40, 45, 60, 75].filter(x => B * x % 100 === 0)), A = B * pc / 100;
