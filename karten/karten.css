@@ -1,4 +1,4 @@
-/* Brainstack: dunkles Design. Grundlage: core/base.css */
+/* Brainstack: Design A (weiss mit dunkelgrünen Akzenten). Grundlage: core/base.css; ganz unten die Design-A-Regeln */
 :root{--bg:#0d1020;--card:#161a30;--ink:#eef0ff;--muted:#8e95ba;--accent:#7c5cff;--neon:#22d3ee;--good:#34d399;--bad:#f87171;--soft:#22274a;--line:#2a3058;
   --serif:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color-scheme:dark}
 html,body{background:radial-gradient(120% 60% at 50% 0%,#1a1f45 0%,var(--bg) 60%) fixed,var(--bg)}
@@ -191,3 +191,43 @@ details.more .worlds{margin-top:6px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 10px;min-height:190px;justify-content:center;font-size:1.1rem}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+
+/* ================= Design A: Weiss mit Dunkelgrün ================= */
+@font-face{font-family:'Bungee';src:url(fonts/bungee.woff2) format('woff2');font-display:swap}
+:root{--bg:#ffffff;--card:#ffffff;--ink:#0b3b1e;--muted:#5f7d68;--accent:#0b3b1e;--neon:#5fb800;--good:#2f9e44;--bad:#d64545;--soft:#eef5ef;--line:#d6e4d9;--lime:#6cc904;color-scheme:light}
+html,body{background:#ffffff}
+button{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.primary{background:var(--ink);color:#fff;border:0;box-shadow:0 8px 22px rgba(11,59,30,.28)}
+.primary small{color:#cfe8d4}
+.card{background:#fff;border:1.5px solid var(--line);box-shadow:0 3px 14px rgba(11,59,30,.06)}
+.world{background:#fff;border:1.5px solid var(--line)}
+.world.pick.last{border-color:var(--ink);box-shadow:0 0 0 1px #0b3b1e33,0 6px 18px rgba(11,59,30,.12)}
+.world.focus{border-color:var(--lime)}
+.small{background:var(--soft)}.small.go,.keypad .ok{background:var(--ink);border-color:var(--ink);color:#fff}
+.pill{background:var(--soft);color:var(--ink)}
+.fx{background:var(--soft);border-color:var(--line);color:var(--ink)}.fx.half{color:var(--muted)}.fx.foc{color:#3f8f00}
+.bar{background:#e4ede6}.bar i,.timer i{background:linear-gradient(90deg,var(--ink),var(--lime))}
+.big3 button{background:#fff;border:1.5px solid var(--line);box-shadow:0 3px 12px rgba(11,59,30,.07)}
+.big3 small,.tile small{color:var(--muted)}
+button.fresh{border-color:var(--lime);box-shadow:0 0 0 2px #6cc90455}.newo{color:#3f8f00}
+button.has{border-color:var(--lime)}
+.count{background:var(--lime);color:var(--ink)}
+.keypad button{background:#f4f8f5;border-color:var(--line)}
+.answer{border-bottom-color:var(--ink)}
+.tabs button[aria-pressed="true"],.sets button[aria-pressed="true"]{background:var(--ink);color:#fff}
+input,.code{background:#f4f8f5;border-color:var(--line);color:var(--ink)}
+#toast{background:var(--ink);color:#fff}
+.gift{color:#3f8f00}
+button.banner{background:#f1fbe6;border-color:var(--lime);color:var(--ink);animation:none}
+.linkish{color:var(--muted)}
+.tc .neu{background:var(--lime);color:var(--ink)}
+.pack{background:linear-gradient(135deg,#0b3b1e,#6cc904 55%,#0b3b1e)}
+.pack b{font-family:'Bungee',system-ui,sans-serif;font-weight:400}
+h1 b{background:none;color:var(--ink);-webkit-text-fill-color:currentColor}
+/* Logo: BRAIN hellgrün mit dunkler Kontur, darunter STACK weiss auf dunkelgrünem Balken */
+h1.logo{display:flex;flex-direction:column;align-items:center;margin:10px 0 4px;font-family:'Bungee',system-ui,sans-serif;font-weight:400;text-transform:none;letter-spacing:0;line-height:.86}
+h1.logo .a{font-size:3.6rem;color:var(--lime);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-shadow:4px 4px 0 var(--ink);letter-spacing:1px}
+h1.logo .b{font-size:2.6rem;color:#fff;background:var(--ink);padding:6px 16px 0;border-radius:12px;letter-spacing:6px;transform:rotate(-3deg);box-shadow:5px 5px 0 var(--lime);margin-top:2px}
+.slot.empty{background:#f4f8f5;border:1.5px dashed #c5d8ca;color:#8aa593}
+.vit.empty{background:#f4f8f5;border-color:#c5d8ca;color:#8aa593}

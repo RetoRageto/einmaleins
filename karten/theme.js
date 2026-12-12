@@ -323,7 +323,7 @@
     const newOffer = !!td && C.store.get('kx-seen') !== td;
     C.show('home', `
       <div class="top"><span class="pill">🔥 ${L.streak(state, now)}</span><span class="pills"><span class="pill">✦ ${I.dust}</span><span class="pill">🪙 ${fmtC(coins())}</span></span></div>
-      <h1>Brain<b>stack</b></h1>
+      <h1 class="logo" aria-label="Brainstack"><span class="a">BRAIN</span><span class="b">STACK</span></h1>
       <div class="vitrine">${slots}</div>
       <button class="primary letsgo" data-go="worlds">Los geht's!${lines.map(l => `<small>${l}</small>`).join('')}</button>
       <div class="big3">

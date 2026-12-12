@@ -1,8 +1,8 @@
 // Brainstack offline. Programmdateien: zuerst das Netz, sonst die Kopie.
 // Kartenbilder (bilder/, mini/): zuerst die Kopie (schnell), im Hintergrund auffrischen.
-const CACHE = 'collector-v17', IMAGES = 'collector-bilder';
+const CACHE = 'collector-v18', IMAGES = 'collector-bilder';
 const FILES = ['./', 'index.html', 'karten.css', 'welten.js', 'cards.js', 'deck.js', 'aufgaben.js', 'theme.js', 'manifest.webmanifest',
-  'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
+  'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'fonts/bungee.woff2',
   '../config.js', '../core/base.css', '../core/logic.js', '../core/sync.js', '../core/engine.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

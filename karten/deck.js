@@ -123,12 +123,13 @@
       ${opts.fresh ? '<span class="neu">NEU</span>' : ''}${opts.count > 1 ? `<span class="cnt">×${opts.count}</span>` : ''}</div>`;
   }
   const backHtml = r => `<div class="tc back${r ? ' hint-' + r : ''}"><div class="art"><svg viewBox="0 0 250 350" aria-hidden="true">
-    <defs><linearGradient id="bk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2140"/><stop offset="1" stop-color="#0b0e1c"/></linearGradient>
-      <pattern id="bkp" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 12h24" stroke="#7c5cff" stroke-opacity=".18" stroke-width="2"/></pattern></defs>
+    <defs><linearGradient id="bk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d6b38"/><stop offset="1" stop-color="#0b3b1e"/></linearGradient>
+      <pattern id="bkp" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 12h24" stroke="#6cc904" stroke-opacity=".18" stroke-width="2"/></pattern></defs>
     <rect width="250" height="350" fill="url(#bk)"/><rect width="250" height="350" fill="url(#bkp)"/>
-    <rect x="14" y="14" width="222" height="322" rx="14" fill="none" stroke="#7c5cff" stroke-opacity=".6" stroke-width="3"/>
-    <text x="125" y="170" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="50" fill="#fff" letter-spacing="2">BRAIN</text>
-    <text x="125" y="205" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="20" fill="#22d3ee" letter-spacing="9">STACK</text></svg></div></div>`;
+    <rect x="14" y="14" width="222" height="322" rx="14" fill="none" stroke="#6cc904" stroke-opacity=".7" stroke-width="3"/>
+    <text x="125" y="168" text-anchor="middle" font-family="Bungee,system-ui,sans-serif" font-size="46" fill="#6cc904" stroke="#062814" stroke-width="7" paint-order="stroke" letter-spacing="1">BRAIN</text>
+    <g transform="rotate(-3 125 196)"><rect x="52" y="176" width="146" height="40" rx="9" fill="#fff"/>
+    <text x="125" y="208" text-anchor="middle" font-family="Bungee,system-ui,sans-serif" font-size="27" fill="#0b3b1e" letter-spacing="4">STACK</text></g></svg></div></div>`;
 
   // Karte neigen (Finger, Maus oder Handy kippen): bewegt auch den Glanz
   function tilt(el) {
