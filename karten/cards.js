@@ -1,4 +1,4 @@
-// Liste der Karten, erzeugt mit dem Karten-Werkzeug am 12.12.2026, 14:13:53.
+// Liste der Karten, erzeugt mit dem Karten-Werkzeug am 12.12.2026, 20:34:22.
 // Schema: REGION_NUMMER_SELTENHEIT.jpg (Common, Uncommon, Rare, Double_Rare, Ultra_Rare, Hyper_Rare)
 window.CARDS = [
   "Kanto_0001_Common.jpg",
@@ -122,6 +122,7 @@ window.CARDS = [
   "Kanto_0119_Common.jpg",
   "Kanto_0120_Common.jpg",
   "Kanto_0121_Common.jpg",
+  "Kanto_0122_Rare.jpg",
   "Kanto_0123_Common.jpg",
   "Kanto_0124_Common.jpg",
   "Kanto_0125_Common.jpg",
@@ -857,6 +858,7 @@ window.CARDS = [
   "Galar-Hisui_0855_Uncommon.jpg",
   "Galar-Hisui_0856_Common.jpg",
   "Galar-Hisui_0857_Uncommon.jpg",
+  "Galar-Hisui_0858_Rare.jpg",
   "Galar-Hisui_0859_Common.jpg",
   "Galar-Hisui_0860_Common.jpg",
   "Galar-Hisui_0861_Double_Rare.jpg",
@@ -879,6 +881,8 @@ window.CARDS = [
   "Galar-Hisui_0878_Common.jpg",
   "Galar-Hisui_0879_Double_Rare.jpg",
   "Galar-Hisui_0880_Rare.jpg",
+  "Galar-Hisui_0881_Rare.jpg",
+  "Galar-Hisui_0882_Rare.jpg",
   "Galar-Hisui_0883_Rare.jpg",
   "Galar-Hisui_0884_Common.jpg",
   "Galar-Hisui_0885_Common.jpg",
@@ -894,6 +898,8 @@ window.CARDS = [
   "Galar-Hisui_0895_Rare.jpg",
   "Galar-Hisui_0896_Uncommon.jpg",
   "Galar-Hisui_0897_Rare.jpg",
+  "Galar-Hisui_0898_Ultra_Rare.jpg",
+  "Galar-Hisui_0899_Rare.jpg",
   "Galar-Hisui_0900_Rare.jpg",
   "Galar-Hisui_0901_Double_Rare.jpg",
   "Galar-Hisui_0902_Rare.jpg",
