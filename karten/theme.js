@@ -212,6 +212,12 @@
   const complete = (w, I) => { const cs = setCards(w); return cs.length > 0 && cs.every(c => I.has(c.n)); };
   const questDone = () => Object.values(col().dev).reduce((a, r) => a + (r.qd && r.qd.d === today() && r.qd.w === focusW() ? r.qd.n : 0), 0);
   function grant(id) { if (col().grants[id]) return false; col().grants[id] = Date.now(); return true; }
+  // Merker ohne Pack (Rang ohne Rang-Pack, Punktestufe, für die es schon das Rang-Pack gibt): gilt sofort als geöffnet
+  const isMarker = id => {
+    const [t, , k] = id.split(':');
+    return t === 'rangx' || (t === 'stufe' && CFG.RANK_POINTS.includes(Number(k) * CFG.STEP));
+  };
+  function mark(id) { if (!grant(id)) return false; col().opened[id] = col().grants[id]; return true; }
   // Welt freischalten (durch Rang oder Eltern) samt Willkommens-Packs
   function unlock(w) {
     if (isOpen(w)) return false;
@@ -222,6 +228,10 @@
   // Prüft Freischaltungen, Rang- und Stufen-Packs; liefert Meldungen
   function checkProgress() {
     const msgs = [], I = inv();
+    // ältere Spielstände: Merker, die noch als wartendes Pack gespeichert sind, nachträglich als geöffnet markieren
+    let fixed = false;
+    Object.keys(col().grants).forEach(id => { if (isMarker(id) && !col().opened[id]) { col().opened[id] = col().grants[id]; fixed = true; } });
+    if (fixed) C.changed();
     if (setCards(WORLDS[0]).length) for (let i = 1; i <= CFG.START_PACKS; i++) grant(`willkommen:${WORLDS[0]}:${i}`);
     const td = today();
     if (td && L.roundsOn(st(), td) > 0 && grant('tag:' + td)) msgs.push('🎁 Tages-Pack');
@@ -231,10 +241,10 @@
       const r = rankInfo(w);
       for (let k = 1; k <= r.i; k++) {
         if (CFG.RANG_PACKS.includes(k)) { if (grant(`rang:${w}:${k}`) && setCards(w).length) msgs.push(`🏅 ${wname(w)}: Rang ${CFG.RANKS[k]} erreicht! Rang-Pack`); }
-        else if (grant(`rangx:${w}:${k}`)) msgs.push(`🏅 ${wname(w)}: Rang ${CFG.RANKS[k]} erreicht!`);
+        else if (mark(`rangx:${w}:${k}`)) msgs.push(`🏅 ${wname(w)}: Rang ${CFG.RANKS[k]} erreicht!`);
       }
       if (topic(w) !== 'einmaleins') for (let k = 1; k <= Math.floor(points(w) / CFG.STEP); k++) {
-        if (CFG.RANK_POINTS.includes(k * CFG.STEP)) { grant(`stufe:${w}:${k}`); continue; }   // dafür gibt es schon das Rang-Pack
+        if (CFG.RANK_POINTS.includes(k * CFG.STEP)) { mark(`stufe:${w}:${k}`); continue; }   // dafür gibt es schon das Rang-Pack
         if (grant(`stufe:${w}:${k}`) && setCards(w).length) msgs.push(`🎁 ${wname(w)}: ${k * CFG.STEP} Punkte! Welten-Pack`);
       }
       const nextW = WORLDS[i + 1];
@@ -273,7 +283,7 @@
     if (t === 'meister' || t === 'reihe') return { type: t, world: W1x1 && setCards(W1x1).length ? W1x1 : null };
     return { type: t, world: Number(a) };
   }
-  const waiting = () => Object.keys(col().grants).filter(id => !col().opened[id] && (grantInfo(id).world == null || setCards(grantInfo(id).world).length))
+  const waiting = () => Object.keys(col().grants).filter(id => !col().opened[id] && !isMarker(id) && CFG.PACKS[grantInfo(id).type] && (grantInfo(id).world == null || setCards(grantInfo(id).world).length))
     .sort((a, b) => col().grants[a] - col().grants[b]);
 
   function openPack(type, grantId, world) {
