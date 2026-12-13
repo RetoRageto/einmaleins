@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=style.css><body style="background:#e9d9c7;margin:0">
+<div id=g style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px;width:1100px"></div>
+<script src="items.js"></script><script>
+const ids = ['bett','sofa','sessel'];
+document.getElementById('g').innerHTML = Room.ITEMS.filter(i=>ids.includes(i.id)).map(i=>'<div style="text-align:center;font:12px sans-serif"><svg viewBox="0 0 '+i.box[0]+' '+i.box[1]+'" style="width:100%;height:230px;--o:1.5px">'+i.svg+'</svg>'+i.name+'</div>').join('');
+</script>
