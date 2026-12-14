@@ -6,19 +6,20 @@
 <title>1×1 Studio</title>
 <meta name="theme-color" content="#f6efe8">
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="core/base.css">
 </head>
 <body>
 <main id="app"></main>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="config.js"></script>
-<script src="logic.js"></script>
-<script src="masse.js"></script>
-<script src="items.js"></script>
-<script src="sync.js"></script>
-<script src="app.js"></script>
+<script src="core/logic.js"></script>
+<script src="core/sync.js"></script>
+<script src="core/engine.js"></script>
+<script src="core/scene.js"></script>
+<script src="studio/items.js"></script>
+<script src="studio/theme.js"></script>
 </body>
 </html>

@@ -231,3 +231,5 @@ h1.logo .a{font-size:3.6rem;color:var(--lime);-webkit-text-stroke:7px var(--ink)
 h1.logo .b{font-size:2.6rem;color:#fff;background:var(--ink);padding:6px 16px 0;border-radius:12px;letter-spacing:6px;transform:rotate(-3deg);box-shadow:5px 5px 0 var(--lime);margin-top:2px}
 .slot.empty{background:#f4f8f5;border:1.5px dashed #c5d8ca;color:#8aa593}
 .vit.empty{background:#f4f8f5;border-color:#c5d8ca;color:#8aa593}
+
+.tabs.sortby{align-items:center;margin-top:8px}.tabs.sortby .muted{font-size:.85rem;margin-right:2px}

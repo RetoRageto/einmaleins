@@ -56,8 +56,60 @@
     return { q: (hint ? small('kleinstes gemeinsames Vielfaches') : '') + `kgV(${nums.join(', ')}) = ?`, a: v, sol };
   }
   function coprimePair(max) { let x, y; do { x = R(1, max); y = R(1, max); } while (x === y || gcd(x, y) !== 1); return [x, y]; }
+  // Hochzahlen: 2³ · 3² usw.
+  const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  const sup = e => String(e).split('').map(d => SUP[d]).join('');
+  const powerList = v => { const f = factors(v), m = []; f.forEach(p => { const x = m.find(z => z[0] === p); if (x) x[1]++; else m.push([p, 1]); }); return m; };
+  const pfPow = v => powerList(v).map(([p, e]) => e > 1 ? p + sup(e) : String(p)).join(' · ');
+  const divs = v => { const d = []; for (let i = 1; i <= v; i++) if (v % i === 0) d.push(i); return d; };
+
+  // Primfaktorzerlegung mit Potenzen
+  function potenzTask(l) {
+    if (l === 1) {
+      const b = pick([2, 2, 3, 3, 5, 10]), e = b === 2 ? R(2, 5) : b === 10 ? R(2, 4) : R(2, 3);
+      return { q: small('Potenz') + `${b}${sup(e)} = ?`, a: b ** e, sol: `${b}${sup(e)} = ${Array(e).fill(b).join(' · ')} = ${b ** e}` };
+    }
+    if (l === 4) {
+      let v; do { v = pick([2, 4, 8, 16]) * pick([1, 3, 9, 27]) * pick([1, 5, 25]) * pick([1, 1, 7]); } while (v > 1200 || powerList(v).length < 2 || !powerList(v).some(([, e]) => e >= 2));
+      return { q: `${pfPow(v)} = ?`, a: v, sol: `${pfPow(v)} = ${pf(v)} = ${v}` };
+    }
+    const lim = l === 2 ? 150 : l === 3 ? 500 : 2500, need = l === 2 ? 2 : 3;
+    let v, pl;
+    do { v = pick([4, 8, 16, 32]) * pick([1, 3, 9, 27]) * pick([1, 1, 5, 25]) * pick([1, 1, 7]); pl = powerList(v); }
+    while (v > lim || pl.length < need - (l === 2 ? 0 : 1) || !pl.some(([, e]) => e >= 2));
+    const cand = pl.map((x, i) => i).filter(i => pl[i][1] >= 2), hide = pick(cand);
+    // Stufe 5: manchmal die Basis statt der Hochzahl suchen
+    const hideBase = l === 5 && pl[hide][0] > 2 && coin(0.4);
+    const shown = pl.map(([p, e], i) => i !== hide ? (e > 1 ? p + sup(e) : String(p)) : hideBase ? '?' + sup(e) : `${p}<sup>?</sup>`).join(' · ');
+    return { q: small('Primfaktorzerlegung') + `${v} = ${shown}`, a: hideBase ? pl[hide][0] : pl[hide][1], sol: `${v} = ${pf(v)} = ${pfPow(v)}` };
+  }
+
+  // Teiler einer Zahl
+  function teilerTask(l) {
+    const listTask = n => {
+      const d = divs(n), i = R(1, d.length - 2);
+      return { q: long(`Teiler von ${n}: ${d.map((x, j) => j === i ? '?' : x).join(', ')}`), a: d[i], sol: `${n} = ${d[i]} · ${n / d[i]}; alle Teiler: ${d.join(', ')}` };
+    };
+    const countTask = n => {
+      const d = divs(n), pl = powerList(n);
+      const how = pl.length > 1 ? ` (mit Potenzen: ${pfPow(n)} → ${pl.map(([, e]) => `(${e}+1)`).join(' · ')} = ${d.length})` : '';
+      return { q: `Wie viele Teiler hat ${n}?`, a: d.length, sol: `${d.join(', ')}${how}` };
+    };
+    if (l === 1) return listTask(pick([12, 16, 18, 20, 24, 28, 30, 36]));
+    if (l === 2) return coin(0.5) ? listTask(pick([32, 40, 42, 44, 45, 48, 50])) : countTask(pick([8, 10, 12, 15, 16, 18, 20, 21, 24, 28, 30, 36, 40]));
+    if (l === 3) return coin(0.4) ? listTask(pick([60, 63, 64, 72, 75, 80, 84, 90, 96, 100])) : countTask(pick([30, 36, 42, 44, 45, 48, 50, 54, 56, 60, 64, 72]));
+    if (l === 4) {
+      if (coin(0.5)) return countTask(pick([60, 64, 72, 80, 84, 90, 96, 100, 108, 112]));
+      const v = pick([91, 119, 133, 143, 161, 187, 209, 221, 247, 253]), f = factors(v);
+      return { q: long(`Grösster Teiler von ${v}, der kleiner ist als ${v}?`), a: v / f[0], sol: `${v} = ${f.join(' · ')} → ${v} : ${f[0]} = ${v / f[0]}` };
+    }
+    return countTask(pick([96, 100, 108, 120, 126, 144, 150, 168, 180, 196, 200, 210]));
+  }
+
   function teiler(l) {
-    const k = R(1, 3);
+    const k = R(1, 5);
+    if (k === 4) return potenzTask(l);
+    if (k === 5) return teilerTask(l);
     if (l === 1) {
       if (k === 1) { const [x, y] = coprimePair(5), m = R(2, 6); return ggtTask(m * x, m * y, true); }
       if (k === 2) return kgvTask(pick([[2, 3], [2, 5], [3, 4], [2, 6], [3, 5], [4, 6], [4, 5], [3, 6], [2, 7]]), true);
@@ -91,7 +143,7 @@
 
   // ---------- Teiler, Brüche, Dezimalzahlen, Prozente ----------
   // Anteil Teiler-Aufgaben je Stufe (Rest: Brüche/Prozente)
-  const TEILER_SHARE = [0, 0.45, 0.4, 0.3, 0.2, 0.15];
+  const TEILER_SHARE = [0, 0.5, 0.45, 0.35, 0.25, 0.2];
   const BRUECHE = {
     name: 'Teiler, Brüche & Prozente', tw: 0.5, bar: [0, 15, 20, 25, 30, 35],
     make(l) { return coin(TEILER_SHARE[l]) ? teiler(l) : BRUECHE.frac(l); },

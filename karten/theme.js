@@ -7,8 +7,8 @@
   // ---------- Stellschrauben ----------
   const CFG = {
     // Abgestimmt per Simulation: bei etwa 30 Minuten pro Tag ist die Sammlung nach rund 50 Spielstunden komplett.
-    PACK_PRICE: 800,                       // Standard-Pack (Karten aus allen offenen Welten): beste Chance auf neue Karten
-    WORLD_PACK_PRICE: 1200,                // Welten-Pack (nur Karten einer Welt): gezielt, dafür teurer
+    PACK_PRICE: 1000,                      // Standard-Pack (Karten aus allen offenen Welten): beste Chance auf neue Karten
+    WORLD_PACK_PRICE: 1500,               // Welten-Pack (nur Karten einer Welt): gezielt, dafür teurer
     GLANZ: 1 / 200,                        // Chance je Karte auf die Glanzversion
     PITY_R: 'UR',                          // Garantie: Ultra Rare oder besser …
     PITY_L: 20,                            // … spätestens im 20. Pack ohne eine solche (und zwar eine fehlende) …
@@ -31,8 +31,8 @@
     WELCOME_PACKS: 2,                      // Gratis-Welten-Packs beim Freischalten einer Welt
     START_PACKS: 3,                        // Willkommens-Packs der ersten Welt zum Start
     RANG_PACKS: [2, 4, 5],                 // Rang-Pack bei Gold, Diamant und Meister
-    MEISTER_EVERY: 3,                      // 1×1: ein Meister-Pack je 3 gemeisterte Rechnungen
-    STEP: 3000,                            // alle 3000 Punkte (erstmals erreicht) ein Welten-Pack
+    MEISTER_EVERY: 6,                      // 1×1: ein Meister-Pack je 6 gemeisterte Rechnungen
+    STEP: 1500,                            // alle 1500 Punkte (erstmals erreicht) ein Welten-Pack
     PAID_ROUNDS_PER_WORLD: 3,              // volle Münzen für die ersten 3 Runden pro Welt und Tag, danach die Hälfte
     MEISTER_FACTOR: 0.5,                   // Münz-Faktor sinkt auf die Hälfte, wenn eine Welt Rang Meister hat (1×1: gemeisterte Rechnung)
     FOCUS_FACTOR: 1.5,                     // Fokus-Welt (Eltern): zusätzlicher Münz-Faktor
@@ -54,7 +54,8 @@
       welt:       { name: 'Welten-Pack',        slots: ['normal', 'normal', 'normal', 'rare', 'luck'], tag: '5 Karten aus einer Welt' },
       tag:        { name: 'Tages-Pack',         slots: ['normal', 'normal', 'luck'], tag: '3 Karten für die erste Runde des Tages' },
       willkommen: { name: 'Willkommens-Pack',   slots: ['normal', 'normal', 'normal', 'rare', 'luck'], tag: 'Neue Welt freigeschaltet' },
-      stufe:      { name: 'Welten-Pack',        slots: ['normal', 'normal', 'normal', 'rare', 'luck'], tag: 'Für 100 neue Punkte' },
+      stufe:      { name: 'Welten-Pack',        slots: ['normal', 'normal', 'normal', 'rare', 'luck'], tag: 'Für je 1500 Punkte in einer Welt' },
+      level:      { name: 'Aufstiegs-Pack',     slots: ['normal', 'normal', 'normal', 'rare', 'luck'], tag: 'Neue Schwierigkeitsstufe erreicht' },
       meister:    { name: 'Meister-Pack',       slots: ['normal', 'normal', 'rare', 'rare', 'luck', 'epic'], tag: '6 Karten · mind. 1 Double Rare' },
       rang:       { name: 'Rang-Pack',          slots: ['normal', 'normal', 'rare', 'rare', 'luck', 'epic'], tag: '6 Karten · mind. 1 Double Rare' },
       reihe:      { name: 'Reihen-Pack',        slots: ['rare', 'rare', 'rare', 'epic', 'epic', 'luck', 'top'], tag: '7 Karten · mind. 3 Double Rare' },
@@ -215,7 +216,8 @@
   // Merker ohne Pack (Rang ohne Rang-Pack, Punktestufe, für die es schon das Rang-Pack gibt): gilt sofort als geöffnet
   const isMarker = id => {
     const [t, , k] = id.split(':');
-    return t === 'rangx' || (t === 'stufe' && CFG.RANK_POINTS.includes(Number(k) * CFG.STEP));
+    // stufe:… = ältere Spielstände (damals alle 3000 Punkte), pkt:… = Welten-Pack bei k Punkten
+    return t === 'rangx' || (t === 'stufe' && CFG.RANK_POINTS.includes(Number(k) * 3000)) || (t === 'pkt' && CFG.RANK_POINTS.includes(Number(k)));
   };
   function mark(id) { if (!grant(id)) return false; col().opened[id] = col().grants[id]; return true; }
   // Welt freischalten (durch Rang oder Eltern) samt Willkommens-Packs
@@ -244,9 +246,13 @@
         else if (mark(`rangx:${w}:${k}`)) msgs.push(`🏅 ${wname(w)}: Rang ${CFG.RANKS[k]} erreicht!`);
       }
       if (topic(w) !== 'einmaleins') for (let k = 1; k <= Math.floor(points(w) / CFG.STEP); k++) {
-        if (CFG.RANK_POINTS.includes(k * CFG.STEP)) { mark(`stufe:${w}:${k}`); continue; }   // dafür gibt es schon das Rang-Pack
-        if (grant(`stufe:${w}:${k}`) && setCards(w).length) msgs.push(`🎁 ${wname(w)}: ${k * CFG.STEP} Punkte! Welten-Pack`);
+        if (CFG.RANK_POINTS.includes(k * CFG.STEP)) { mark(`pkt:${w}:${k * CFG.STEP}`); continue; }   // dafür gibt es schon das Rang-Pack
+        if (grant(`pkt:${w}:${k * CFG.STEP}`) && setCards(w).length) msgs.push(`🎁 ${wname(w)}: ${k * CFG.STEP} Punkte! Welten-Pack`);
       }
+      // Aufstiegs-Pack für jede neue Schwierigkeitsstufe (2 bis 5) in den Rechen-Welten
+      if (topic(w) !== 'einmaleins') CFG.DIFF_POINTS.forEach((t, j) => {
+        if (j > 0 && hiPoints(w) >= t && grant(`level:${w}:${j + 1}`) && setCards(w).length) msgs.push(`⬆️ ${wname(w)}: Schwierigkeit Stufe ${j + 1}! Aufstiegs-Pack`);
+      });
       const nextW = WORLDS[i + 1];
       if (nextW && r.i >= CFG.UNLOCK_RANK && unlock(nextW)) msgs.push(`🔓 Neue Welt: ${wname(nextW)} (${topicName(nextW)})${setCards(nextW).length ? ` · ${CFG.WELCOME_PACKS} Willkommens-Packs` : ''}`);
     });
@@ -278,6 +284,7 @@
   function grantInfo(id) {
     const [t, a] = id.split(':');
     if (t === 'tag') return { type: 'tag', world: null };
+    if (t === 'pkt') return { type: 'stufe', world: Number(a) };
     if (t === 'komplett') return { type: 'komplett', world: null };
     if (t === 'quest') return { type: 'quest', world: Number(id.split(':')[2]) };
     if (t === 'meister' || t === 'reihe') return { type: t, world: W1x1 && setCards(W1x1).length ? W1x1 : null };
@@ -469,7 +476,7 @@
   const packArt = (type, world) => `<div class="pack pk-${type}${world ? ' pk-w' + (WORLDS.indexOf(world) % 6) : ''}"><span class="pk-top"></span><b>BRAIN</b><small>STACK</small><em>${world ? wname(world) : CFG.PACKS[type].name}</em></div>`;
   function grantLabel(id) {
     const g = grantInfo(id), [t, a] = id.split(':');
-    const extra = t === 'meister' ? (/x/.test(a) ? 'für ' + fmtKey(a) : 'für ' + Number(a) * CFG.MEISTER_EVERY + ' gemeisterte Rechnungen') : t === 'reihe' ? 'alle ' + a + 'er gemeistert' : t === 'rang' ? 'Rang ' + CFG.RANKS[Number(id.split(':')[2])] : t === 'komplett' ? wname(Number(a)) + ' komplett' : '';
+    const extra = t === 'meister' ? (/x/.test(a) ? 'für ' + fmtKey(a) : 'für ' + Number(a) * CFG.MEISTER_EVERY + ' gemeisterte Rechnungen') : t === 'reihe' ? 'alle ' + a + 'er gemeistert' : t === 'rang' ? 'Rang ' + CFG.RANKS[Number(id.split(':')[2])] : t === 'komplett' ? wname(Number(a)) + ' komplett' : t === 'level' ? 'Stufe ' + id.split(':')[2] : t === 'stufe' ? Number(id.split(':')[2]) * 3000 + ' Punkte' : t === 'pkt' ? id.split(':')[2] + ' Punkte' : '';
     return `<b>${CFG.PACKS[g.type].name}${g.world ? ' · ' + wname(g.world) : ''}</b><span class="muted">${extra ? extra + '<br>' : ''}${CFG.PACKS[g.type].tag}</span>`;
   }
   // ---------- Meine Packs (Gratis-Packs öffnen) ----------
@@ -582,6 +589,9 @@
     if (albumFilter === 'missing') cards = cards.filter(c => !I.has(c.n));
     if (albumFilter === 'dupes') cards = cards.filter(c => dupes(I, c.n));
     if (albumFilter === 'glanz') cards = cards.filter(c => I.glanz[c.n]);
+    // Sortierung: Nummer (Standard) oder Seltenheit (seltenste zuerst, sonst nach Nummer); wird auf dem Gerät gemerkt
+    const sortBy = C.store.get('kx-sort') === 'rar' ? 'rar' : 'nr';
+    if (sortBy === 'rar') cards = cards.slice().sort((a, b) => RANK(b.r) - RANK(a.r) || a.n - b.n);
     const allDupes = D.CARDS.reduce((a, c) => a + dupes(I, c.n) * CFG.DUST[c.r], 0);
     const prev = WORLDS[WORLDS.indexOf(albumSet) - 1];
     const scroll = window.scrollY, same = C.screen === 'album';
@@ -593,7 +603,9 @@
         <div class="bar"><i style="width:${total ? have / total * 100 : 0}%"></i></div>
         ${isOpen(albumSet) ? '' : `<p class="muted">🔒 Öffnet mit Rang ${CFG.RANKS[CFG.UNLOCK_RANK]} in ${prev ? wname(prev) : 'der vorigen Welt'} oder über die Eltern. Bis dahin kommen keine Karten aus dieser Welt.</p>`}
         <div class="tabs">${[['all', 'Alle'], ['missing', 'Fehlende'], ['dupes', 'Doppelte'], ['glanz', '✨ Glanz']].map(([k, t]) =>
-          `<button class="small" data-filter="${k}" aria-pressed="${albumFilter === k}">${t}</button>`).join('')}</div></div>
+          `<button class="small" data-filter="${k}" aria-pressed="${albumFilter === k}">${t}</button>`).join('')}</div>
+        <div class="tabs sortby"><span class="muted">Sortieren:</span>${[['nr', 'Nummer'], ['rar', 'Seltenheit']].map(([k, t]) =>
+          `<button class="small" data-sort="${k}" aria-pressed="${sortBy === k}">${t}</button>`).join('')}</div></div>
       <div class="albumgrid">${cards.map(c => I.has(c.n)
         ? `<button class="slot" data-card="${c.n}">${D.cardHtml(c, { mini: true, glanz: !!I.glanz[c.n], count: (I.count[c.n] || 0) + (I.glanz[c.n] || 0) })}</button>`
         : `<div class="slot empty r-${c.r}"><span>${D.no(c.n)}</span><i></i></div>`).join('') || '<p class="muted">Keine Karten in dieser Auswahl.</p>'}</div>
@@ -604,6 +616,7 @@
     C.on('[data-home]', C.goHome);
     C.on('[data-set]', el => album(Number(el.dataset.set)));
     C.on('[data-filter]', el => album(null, el.dataset.filter));
+    C.on('[data-sort]', el => { C.store.set('kx-sort', el.dataset.sort); album(); });
     C.on('[data-card]', el => detail(Number(el.dataset.card), () => album()));
     C.on('[data-melt]', el => {
       if (!C.sure(el)) return;
@@ -708,7 +721,7 @@
         Ab Rang Meister halbiert sich der Faktor einer Welt, im 1×1 bringen gemeisterte Rechnungen nur die Hälfte.
         Volle Münzen gibt es für die ersten ${CFG.PAID_ROUNDS_PER_WORLD} Runden pro Welt und Tag, danach die Hälfte. Eine andere Welt bringt wieder volle Münzen.</p></div>
       <div class="card"><h2>Münzen &amp; Packs</h2><p class="muted">Jede richtige Antwort bringt Münzen, je schneller, desto mehr. Standard-Pack ${CFG.PACK_PRICE} 🪙 (alle offenen Welten), Welten-Pack ${CFG.WORLD_PACK_PRICE} 🪙 (nur eine Welt).
-        Gratis: Tages-Pack (3 Karten) für die erste Runde des Tages, Meister-Pack für je ${CFG.MEISTER_EVERY} gemeisterte 1×1-Rechnungen, Reihen-Pack für jede ganz gemeisterte Reihe, Champion-Pack für jede komplette Welt.</p></div>
+        Gratis: Tages-Pack (3 Karten) für die erste Runde des Tages, Meister-Pack für je ${CFG.MEISTER_EVERY} gemeisterte 1×1-Rechnungen, Reihen-Pack für jede ganz gemeisterte Reihe. In den anderen Welten: Aufstiegs-Pack für jede neue Schwierigkeitsstufe, Welten-Pack alle ${CFG.STEP} Punkte. Champion-Pack für jede komplette Welt.</p></div>
       <div class="card"><h2>Seltenheit</h2><p class="muted">${Object.values(D.RARITY).map(r => `<b style="color:${r.color}">${r.name}</b>`).join(' · ')}<br>
         ✨ Glanzkarten sind die absolute Ausnahme: etwa 1 von ${Math.round(1 / CFG.GLANZ)} Karten.</p></div>
       <div class="card"><h2>Sternenstaub ✦ &amp; Karten-Shop</h2><p class="muted">Doppelte Karten kannst du im BrainDex einschmelzen: ${Object.entries(CFG.DUST).map(([r, v]) => `${D.RARITY[r].name} ${v}`).join(' · ')} ✦.

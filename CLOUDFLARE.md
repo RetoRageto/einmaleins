@@ -36,16 +36,16 @@ Das ist kein Problem: Ein Worker kann die Spiele genauso ausliefern. Er braucht 
    unter **Ansicht → Einblenden** «Ausgeblendete Elemente» angehakt ist.
 2. **Hast du schon einen Worker angelegt:** Im Dashboard **Workers & Pages** → deinen Worker öffnen.
    Oben steht sein Name. In `wrangler.jsonc` muss bei `"name"` **genau dieser Name** stehen (ich habe
-   `brainstack` eingetragen). Wenn er anders heisst: Datei auf GitHub öffnen → Stift-Symbol → Namen ändern
+   `lernspiele` eingetragen). Wenn er anders heisst: Datei auf GitHub öffnen → Stift-Symbol → Namen ändern
    → **Commit changes**.
    Danach unter **Settings → Build** prüfen: Repository `einmaleins`, Branch `main`, **Build command** leer,
    **Deploy command** `npx wrangler deploy`.
 3. **Noch keinen Worker oder neu anfangen:** **Workers & Pages** → **Create application** →
-   **Continue with GitHub** → Repository `einmaleins` wählen → als Namen `brainstack` eintragen
+   **Continue with GitHub** → Repository `einmaleins` wählen → als Namen `lernspiele` eintragen
    (gleich wie in `wrangler.jsonc`) → Build command leer, Deploy command `npx wrangler deploy` → **Deploy**.
 4. Nach etwa einer Minute ist der Worker fertig. Unter **Deployments** sieht man, ob es geklappt hat; bei
    einem Fehler zeigt **View build** das Protokoll (schick mir dann einen Screenshot).
-5. Testen: Die Adresse steht beim Worker oben, etwa `https://brainstack.DEINNAME.workers.dev`.
+5. Testen: Die Adresse steht beim Worker oben, etwa `https://lernspiele.DEINNAME.workers.dev`.
    Studio: diese Adresse; Brainstack: dieselbe mit `/karten/` dahinter.
    Im Moment sind sie noch öffentlich, das ändert Schritt 4.
 
@@ -80,7 +80,7 @@ kommen. E-Mail eingeben → Code aus der Mail eintippen → das Spiel startet.
 
 Die neue Adresse ist für das Handy eine neue App. Pro Gerät und Spiel einmal:
 
-1. Die neue Adresse öffnen (Brainstack: `https://brainstack.DEINNAME.workers.dev/karten/`) und anmelden.
+1. Die neue Adresse öffnen (Brainstack: `https://lernspiele.DEINNAME.workers.dev/karten/`) und anmelden.
 2. Zum Startbildschirm hinzufügen (Android: ⋮ → «App installieren», iPhone: Teilen → «Zum Home-Bildschirm»).
 3. **Über das neue Symbol öffnen** → **Eltern** → PIN eingeben (die alte gilt erst nach dem Verbinden wieder)
    → Familiencode einfügen → **Verbinden**. Der ganze Stand ist wieder da.
