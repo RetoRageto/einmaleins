@@ -4,7 +4,7 @@
 // faktor: Münzen pro Antwort mal diesen Wert (schwere Welten lohnen sich mehr)
 window.WELTEN = [
   { nr: 1, name: 'Kanto',         thema: 'einmaleins',   faktor: 1 },
-  { nr: 2, name: 'Johto',         thema: 'brueche',      faktor: 1.5 },
+  { nr: 2, name: 'Johto',         thema: 'brueche',      faktor: 1.5 },   // Teiler & Primzahlen
   { nr: 3, name: 'Hoenn',         thema: 'negativ',      faktor: 1.5 },
   { nr: 4, name: 'Sinnoh',        thema: 'regeln',       faktor: 2 },
   { nr: 5, name: 'Unova',         thema: 'variablen',    faktor: 2 },

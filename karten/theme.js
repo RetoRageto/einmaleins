@@ -419,7 +419,7 @@
     CFG.DIFF_POINTS.forEach((t, j) => { if (hiPoints(w) >= t) d = j; });
     const tasks = A.round(topic(w), st().settings.roundLen, CFG.LEVELS_BY_DIFF[d], factor);
     C.play({
-      tasks, reduced, minus: true, comma: ['brueche', 'prozent'].includes(topic(w)), praise, factor: () => f,
+      tasks, reduced, minus: true, comma: topic(w) === 'prozent', praise, factor: () => f,
       grade: (t, ok, ms) => {
         const m = me(), P = CFG.POINTS;
         // Punkte: richtig = 3 + Stufe; der Zeitanteil (tw) davon nur, wenn innerhalb des Zeitbalkens

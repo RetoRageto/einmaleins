@@ -63,25 +63,23 @@
   const pfPow = v => powerList(v).map(([p, e]) => e > 1 ? p + sup(e) : String(p)).join(' · ');
   const divs = v => { const d = []; for (let i = 1; i <= v; i++) if (v % i === 0) d.push(i); return d; };
 
-  // Primfaktorzerlegung mit Potenzen
+  // Primfaktorzerlegung mit Potenzen (bewusst kleine Zahlen)
   function potenzTask(l) {
     if (l === 1) {
-      const b = pick([2, 2, 3, 3, 5, 10]), e = b === 2 ? R(2, 5) : b === 10 ? R(2, 4) : R(2, 3);
+      const [b, e] = pick([[2, 2], [2, 3], [2, 4], [3, 2], [3, 3], [5, 2], [10, 2], [10, 3]]);
       return { q: small('Potenz') + `${b}${sup(e)} = ?`, a: b ** e, sol: `${b}${sup(e)} = ${Array(e).fill(b).join(' · ')} = ${b ** e}` };
     }
     if (l === 4) {
-      let v; do { v = pick([2, 4, 8, 16]) * pick([1, 3, 9, 27]) * pick([1, 5, 25]) * pick([1, 1, 7]); } while (v > 1200 || powerList(v).length < 2 || !powerList(v).some(([, e]) => e >= 2));
+      const v = pick([12, 18, 20, 24, 28, 36, 40, 45, 48, 50, 54, 72, 75, 80, 98, 100]);
       return { q: `${pfPow(v)} = ?`, a: v, sol: `${pfPow(v)} = ${pf(v)} = ${v}` };
     }
-    const lim = l === 2 ? 150 : l === 3 ? 500 : 2500, need = l === 2 ? 2 : 3;
-    let v, pl;
-    do { v = pick([4, 8, 16, 32]) * pick([1, 3, 9, 27]) * pick([1, 1, 5, 25]) * pick([1, 1, 7]); pl = powerList(v); }
-    while (v > lim || pl.length < need - (l === 2 ? 0 : 1) || !pl.some(([, e]) => e >= 2));
+    const pool = l === 2 ? [8, 12, 16, 18, 20, 24, 27, 28, 32, 36, 40]
+      : l === 3 ? [36, 44, 45, 48, 50, 52, 54, 56, 63, 64, 72, 75, 80, 81, 96, 98, 100]
+      : [60, 72, 84, 90, 108, 120, 126, 132, 140, 144, 150, 168, 180, 200, 225, 250];
+    const v = pick(pool), pl = powerList(v);
     const cand = pl.map((x, i) => i).filter(i => pl[i][1] >= 2), hide = pick(cand);
-    // Stufe 5: manchmal die Basis statt der Hochzahl suchen
-    const hideBase = l === 5 && pl[hide][0] > 2 && coin(0.4);
-    const shown = pl.map(([p, e], i) => i !== hide ? (e > 1 ? p + sup(e) : String(p)) : hideBase ? '?' + sup(e) : `${p}<sup>?</sup>`).join(' · ');
-    return { q: small('Primfaktorzerlegung') + `${v} = ${shown}`, a: hideBase ? pl[hide][0] : pl[hide][1], sol: `${v} = ${pf(v)} = ${pfPow(v)}` };
+    const shown = pl.map(([p, e], i) => i !== hide ? (e > 1 ? p + sup(e) : String(p)) : `${p}<sup>?</sup>`).join(' · ');
+    return { q: small('Primfaktorzerlegung') + `${v} = ${shown}`, a: pl[hide][1], sol: `${v} = ${pf(v)} = ${pfPow(v)}` };
   }
 
   // Teiler einer Zahl
@@ -141,12 +139,11 @@
     return { q: long(`Wie viele Primzahlen liegen zwischen ${lo} und ${lo + 20}?`), a: cnt.length, sol: cnt.join(', ') };
   }
 
-  // ---------- Teiler, Brüche, Dezimalzahlen, Prozente ----------
-  // Anteil Teiler-Aufgaben je Stufe (Rest: Brüche/Prozente)
-  const TEILER_SHARE = [0, 0.5, 0.45, 0.35, 0.25, 0.2];
+  // ---------- Teiler & Primzahlen (Welt Johto; Schlüssel 'brueche' bleibt aus Kompatibilität) ----------
+  // Die Bruch- und Prozentaufgaben (frac) werden zurzeit nicht verwendet, bleiben aber für später erhalten.
   const BRUECHE = {
-    name: 'Teiler, Brüche & Prozente', tw: 0.5, bar: [0, 15, 20, 25, 30, 35],
-    make(l) { return coin(TEILER_SHARE[l]) ? teiler(l) : BRUECHE.frac(l); },
+    name: 'Teiler & Primzahlen', tw: 0.5, bar: [0, 15, 20, 25, 30, 35],
+    make(l) { return teiler(l); },
     frac(l) {
       if (l === 1) {
         if (coin()) { const d = pick([2, 3, 4, 5, 10]), N = d * R(2, 12); return { q: `${fr(1, d)} von ${N}`, a: N / d, sol: `${N} : ${d} = ${N / d}` }; }

@@ -54,7 +54,7 @@ Die Datei `karten/welten.js` bestimmt Nummer, Name, Mathe-Thema und Münz-Faktor
 | Nr. | Welt | Thema (`thema`) | Münz-Faktor |
 |---|---|---|---|
 | 1 | Kanto | 1×1 (`einmaleins`) | ×1 |
-| 2 | Johto | Primzahlen, Primfaktorzerlegung mit Potenzen, Teiler, ggT, kgV, Brüche, Dezimalzahlen, Prozente umwandeln (`brueche`) | ×1,5 |
+| 2 | Johto | Teiler & Primzahlen: Primzahlen, Primfaktorzerlegung mit Potenzen, Teiler, ggT, kgV (Schlüssel `brueche`) | ×1,5 |
 | 3 | Hoenn | Negative Zahlen (`negativ`) | ×1,5 |
 | 4 | Sinnoh | Rechenregeln: Punkt vor Strich, Klammern, Potenzen (`regeln`) | ×2 |
 | 5 | Unova | Variablen: Einsetzen (`variablen`) | ×2 |
@@ -116,7 +116,7 @@ Verwende Bilder, die du so veröffentlichen darfst.
   | 1×1 | – (wie im Studio) | 100 % |
   | Negative Zahlen | 30 % | 70 % |
   | Rechenregeln | 40 % | 60 % |
-  | Teiler, Brüche & Prozente | 50 % | 50 % |
+  | Teiler & Primzahlen | 50 % | 50 % |
   | Variablen, Terme | 60 % | 40 % |
   | Gleichungen I | 70 % | 30 % |
   | Gleichungen II, Prozent & Text | 75 % | 25 % |
@@ -128,7 +128,7 @@ Verwende Bilder, die du so veröffentlichen darfst.
 - Die nächste Welt öffnet sich mit Rang **Gold** in der vorigen, das sind etwa 2 bis 3 Spielstunden.
   Im Elternbereich könnt ihr Welten auch von Hand freischalten.
 - Nach einer falschen Antwort zeigt das Spiel den Lösungsweg, dann tippt er die Lösung ein.
-- Minus-Taste in allen neuen Welten, Komma-Taste bei Brüchen/Prozenten und in Paldea.
+- Minus-Taste in allen neuen Welten, Komma-Taste nur in Paldea (Prozent).
 - Die Zeit pro Aufgabe ist länger als im 1×1. Drill-Themen (negative Zahlen) 6 bis 16 Sekunden,
   Denkaufgaben 15 bis 70 Sekunden je nach Thema und Stufe (Werte `bar` in `karten/aufgaben.js`). Der Zeitbalken
   im Elternbereich verlängert oder verkürzt alle Welten im gleichen Verhältnis.
