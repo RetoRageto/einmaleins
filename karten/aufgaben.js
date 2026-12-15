@@ -63,86 +63,68 @@
   const pfPow = v => powerList(v).map(([p, e]) => e > 1 ? p + sup(e) : String(p)).join(' · ');
   const divs = v => { const d = []; for (let i = 1; i <= v; i++) if (v % i === 0) d.push(i); return d; };
 
-  // Primfaktorzerlegung mit Potenzen (bewusst kleine Zahlen)
-  function potenzTask(l) {
-    if (l === 1) {
-      const [b, e] = pick([[2, 2], [2, 3], [2, 4], [3, 2], [3, 3], [5, 2], [10, 2], [10, 3]]);
-      return { q: small('Potenz') + `${b}${sup(e)} = ?`, a: b ** e, sol: `${b}${sup(e)} = ${Array(e).fill(b).join(' · ')} = ${b ** e}` };
-    }
-    if (l === 4) {
-      const v = pick([12, 18, 20, 24, 28, 36, 40, 45, 48, 50, 54, 72, 75, 80, 98, 100]);
-      return { q: `${pfPow(v)} = ?`, a: v, sol: `${pfPow(v)} = ${pf(v)} = ${v}` };
-    }
-    const pool = l === 2 ? [8, 12, 16, 18, 20, 24, 27, 28, 32, 36, 40]
-      : l === 3 ? [36, 44, 45, 48, 50, 52, 54, 56, 63, 64, 72, 75, 80, 81, 96, 98, 100]
-      : [60, 72, 84, 90, 108, 120, 126, 132, 140, 144, 150, 168, 180, 200, 225, 250];
+  // Alle Johto-Aufgaben sind so gewählt, dass sie im Kopf lösbar sind.
+  const powTask = pool => {      // Hochzahl gesucht: 20 = 2^? · 5
     const v = pick(pool), pl = powerList(v);
     const cand = pl.map((x, i) => i).filter(i => pl[i][1] >= 2), hide = pick(cand);
     const shown = pl.map(([p, e], i) => i !== hide ? (e > 1 ? p + sup(e) : String(p)) : `${p}<sup>?</sup>`).join(' · ');
     return { q: small('Primfaktorzerlegung') + `${v} = ${shown}`, a: pl[hide][1], sol: `${v} = ${pf(v)} = ${pfPow(v)}` };
-  }
+  };
+  const valTask = pool => {      // Wert gesucht: 2² · 3 = ?
+    const v = pick(pool);
+    return { q: `${pfPow(v)} = ?`, a: v, sol: `${pfPow(v)} = ${pf(v)} = ${v}` };
+  };
+  const gapTask = max => {       // fehlender Primfaktor: 70 = 2 · ? · 7
+    let v, f; do { f = Array.from({ length: max > 100 ? R(3, 4) : 3 }, () => pick([2, 2, 3, 3, 5, 7])).sort((a, b) => a - b); v = f.reduce((a, b) => a * b); } while (v > max);
+    const hide = R(0, f.length - 1);
+    return { q: small('Primfaktoren') + `${v} = ${f.map((x, i) => i === hide ? '?' : x).join(' · ')}`, a: f[hide], sol: `${v} = ${f.join(' · ')}` };
+  };
+  const nextPrime = (lo, hi) => {
+    const s = R(lo, hi), nx = PRIMES.find(q => q > s);
+    return { q: `Nächste Primzahl nach ${s}?`, a: nx, sol: `${nx} ist nur durch 1 und ${nx} teilbar${nx - s > 1 ? `; ${Array.from({ length: nx - s - 1 }, (_, i) => s + 1 + i).join(', ')} nicht` : ''}` };
+  };
 
-  // Teiler einer Zahl
-  function teilerTask(l) {
-    const listTask = n => {
-      const d = divs(n), i = R(1, d.length - 2);
-      return { q: long(`Teiler von ${n}: ${d.map((x, j) => j === i ? '?' : x).join(', ')}`), a: d[i], sol: `${n} = ${d[i]} · ${n / d[i]}; alle Teiler: ${d.join(', ')}` };
-    };
-    const countTask = n => {
-      const d = divs(n), pl = powerList(n);
-      const how = pl.length > 1 ? ` (mit Potenzen: ${pfPow(n)} → ${pl.map(([, e]) => `(${e}+1)`).join(' · ')} = ${d.length})` : '';
-      return { q: `Wie viele Teiler hat ${n}?`, a: d.length, sol: `${d.join(', ')}${how}` };
-    };
-    if (l === 1) return listTask(pick([12, 16, 18, 20, 24, 28, 30, 36]));
-    if (l === 2) return coin(0.5) ? listTask(pick([32, 40, 42, 44, 45, 48, 50])) : countTask(pick([8, 10, 12, 15, 16, 18, 20, 21, 24, 28, 30, 36, 40]));
-    if (l === 3) return coin(0.4) ? listTask(pick([60, 63, 64, 72, 75, 80, 84, 90, 96, 100])) : countTask(pick([30, 36, 42, 44, 45, 48, 50, 54, 56, 60, 64, 72]));
-    if (l === 4) {
-      if (coin(0.5)) return countTask(pick([60, 64, 72, 80, 84, 90, 96, 100, 108, 112]));
-      const v = pick([91, 119, 133, 143, 161, 187, 209, 221, 247, 253]), f = factors(v);
-      return { q: long(`Grösster Teiler von ${v}, der kleiner ist als ${v}?`), a: v / f[0], sol: `${v} = ${f.join(' · ')} → ${v} : ${f[0]} = ${v / f[0]}` };
-    }
-    return countTask(pick([96, 100, 108, 120, 126, 144, 150, 168, 180, 196, 200, 210]));
-  }
-
+  // Johto: vier Gruppen zu gleichen Teilen – ggT, kgV, Primzahlen, Potenzen
   function teiler(l) {
-    const k = R(1, 5);
-    if (k === 4) return potenzTask(l);
-    if (k === 5) return teilerTask(l);
+    const k = R(1, 4);
+    if (k === 1) {   // ggT: Stufe 5 so schwer wie früher Stufe 3
+      const [mx, lo, hi] = [[0, 0, 0], [5, 2, 6], [5, 2, 9], [6, 3, 12], [7, 4, 15], [8, 6, 18]][l];
+      const [x, y] = coprimePair(mx), m = R(lo, hi);
+      return ggtTask(m * x, m * y, l <= 2);
+    }
+    if (k === 2) {   // kgV: Stufe 4 mit Ergebnissen bis 60, Stufe 5 drei kleine Zahlen
+      const sets = [null,
+        [[2, 3], [2, 5], [3, 4], [2, 6], [3, 5], [4, 6], [4, 5], [3, 6], [2, 7]],
+        [[4, 6], [6, 8], [6, 9], [4, 10], [8, 12], [6, 10], [9, 12], [10, 15], [3, 8], [5, 6]],
+        [[12, 18], [8, 14], [10, 12], [15, 20], [12, 16], [14, 21], [16, 24], [9, 15], [8, 20]],
+        [[6, 14], [9, 12], [12, 15], [10, 15], [12, 20], [12, 18], [4, 14], [6, 16], [20, 30], [9, 15]],
+        [[2, 3, 4], [2, 3, 5], [3, 4, 6], [4, 6, 8], [2, 5, 10], [3, 5, 6], [4, 5, 10], [2, 6, 9], [3, 4, 8], [4, 6, 12]]];
+      return kgvTask(pick(sets[l]), l <= 2);
+    }
+    if (k === 3) {   // Primzahlen: Stufe 5 so schwer wie früher Stufe 3
+      if (l === 1) return nextPrime(2, 20);
+      if (l === 2) return nextPrime(20, 50);
+      if (l === 3) {
+        const v = pick([15, 21, 25, 33, 35, 39, 49, 51, 55, 57]), sp = factors(v)[0];
+        return { q: `Kleinster Primfaktor von ${v}?`, a: sp, sol: `${v} = ${sp} · ${v / sp}` };
+      }
+      return gapTask(l === 4 ? 100 : 300);
+    }
+    // Potenzen: Stufe 5 so schwer wie früher Stufe 4
     if (l === 1) {
-      if (k === 1) { const [x, y] = coprimePair(5), m = R(2, 6); return ggtTask(m * x, m * y, true); }
-      if (k === 2) return kgvTask(pick([[2, 3], [2, 5], [3, 4], [2, 6], [3, 5], [4, 6], [4, 5], [3, 6], [2, 7]]), true);
-      const s = R(2, 30), nx = PRIMES.find(q => q > s);
-      return { q: `Nächste Primzahl nach ${s}?`, a: nx, sol: `${nx} ist nur durch 1 und ${nx} teilbar${nx - s > 1 ? `; ${Array.from({ length: nx - s - 1 }, (_, i) => s + 1 + i).join(', ')} nicht` : ''}` };
+      const [b, e] = pick([[2, 2], [2, 3], [2, 4], [3, 2], [3, 3], [5, 2], [10, 2], [10, 3]]);
+      return { q: small('Potenz') + `${b}${sup(e)} = ?`, a: b ** e, sol: `${b}${sup(e)} = ${Array(e).fill(b).join(' · ')} = ${b ** e}` };
     }
-    if (l === 2) {
-      if (k === 1) { const [x, y] = coprimePair(6), m = R(3, 12); return ggtTask(m * x, m * y, true); }
-      if (k === 2) return kgvTask(pick([[4, 6], [6, 8], [6, 9], [4, 10], [8, 12], [6, 10], [9, 12], [10, 15], [3, 8], [5, 6]]), true);
-      const v = pick([25, 35, 49, 55, 65, 77, 85, 91, 95]), sp = factors(v)[0];
-      return { q: `Kleinster Primfaktor von ${v}?`, a: sp, sol: `${v} ist nicht durch 2 und 3 teilbar${sp > 5 ? ' und nicht durch 5' : ''}: ${v} = ${sp} · ${v / sp}` };
-    }
-    if (l === 3) {
-      if (k === 1) { const [x, y] = coprimePair(8), m = R(6, 18); return ggtTask(m * x, m * y); }
-      if (k === 2) return kgvTask(pick([[12, 18], [8, 14], [10, 12], [15, 20], [12, 16], [14, 21], [16, 24], [9, 15], [8, 20]]));
-      let v, f; do { f = Array.from({ length: R(3, 4) }, () => pick([2, 2, 3, 3, 5, 7])).sort((a, b) => a - b); v = f.reduce((a, b) => a * b); } while (v > 300);
-      const hide = R(0, f.length - 1), shown = f.map((x, i) => i === hide ? '?' : x).join(' · ');
-      return { q: small('Primfaktoren') + `${v} = ${shown}`, a: f[hide], sol: `${v} = ${f.join(' · ')}` };
-    }
-    if (l === 4) {
-      if (k === 1) { const [x, y] = coprimePair(9), m = R(8, 25); return ggtTask(m * x, m * y); }
-      if (k === 2) return kgvTask(pick([[18, 24], [14, 35], [12, 30], [20, 28], [15, 25], [16, 36], [21, 28], [24, 40]]));
-      const big = pick([11, 13, 17, 19, 23]), v = big * pick([2, 3, 4, 5, 6, 9, 10]);
-      return { q: `Grösster Primfaktor von ${v}?`, a: big, sol: `${v} = ${pf(v)}` };
-    }
-    if (k === 1) { const [x, y] = coprimePair(12), m = R(9, 30); return ggtTask(m * x, m * y); }
-    if (k === 2) return kgvTask(pick([[4, 6, 9], [6, 8, 12], [3, 4, 10], [6, 10, 15], [4, 9, 12], [8, 12, 18], [5, 6, 8]]));
-    const lo = pick([20, 30, 40, 50, 60, 70, 80, 90]), cnt = PRIMES.filter(q => q > lo && q < lo + 20);
-    return { q: long(`Wie viele Primzahlen liegen zwischen ${lo} und ${lo + 20}?`), a: cnt.length, sol: cnt.join(', ') };
+    if (l === 2) return powTask([8, 12, 16, 18, 20, 24, 27, 28, 32, 36, 40]);
+    if (l === 3) return valTask([12, 18, 20, 24, 28, 36, 40, 44, 45, 50]);
+    if (l === 4) return powTask([36, 44, 45, 48, 50, 52, 54, 56, 63, 64, 72, 75, 80, 81, 96, 98, 100]);
+    return valTask([48, 54, 56, 63, 72, 75, 80, 98, 100]);
   }
 
   // ---------- Teiler & Primzahlen (Welt Johto; Schlüssel 'brueche' bleibt aus Kompatibilität) ----------
   // Die Bruch- und Prozentaufgaben (frac) werden zurzeit nicht verwendet, bleiben aber für später erhalten.
   const BRUECHE = {
-    name: 'Teiler & Primzahlen', tw: 0.5, bar: [0, 15, 20, 25, 30, 35],
+    name: 'Teiler & Primzahlen', tw: 0.5, bar: [0, 10, 12, 14, 16, 20],
     make(l) { return teiler(l); },
     frac(l) {
       if (l === 1) {

@@ -54,7 +54,7 @@ Die Datei `karten/welten.js` bestimmt Nummer, Name, Mathe-Thema und Münz-Faktor
 | Nr. | Welt | Thema (`thema`) | Münz-Faktor |
 |---|---|---|---|
 | 1 | Kanto | 1×1 (`einmaleins`) | ×1 |
-| 2 | Johto | Teiler & Primzahlen: Primzahlen, Primfaktorzerlegung mit Potenzen, Teiler, ggT, kgV (Schlüssel `brueche`) | ×1,5 |
+| 2 | Johto | Teiler & Primzahlen: ggT, kgV, Primzahlen, Potenzen und Primfaktorzerlegung, alles im Kopf lösbar (Schlüssel `brueche`) | ×1,5 |
 | 3 | Hoenn | Negative Zahlen (`negativ`) | ×1,5 |
 | 4 | Sinnoh | Rechenregeln: Punkt vor Strich, Klammern, Potenzen (`regeln`) | ×2 |
 | 5 | Unova | Variablen: Einsetzen (`variablen`) | ×2 |
@@ -122,6 +122,7 @@ Verwende Bilder, die du so veröffentlichen darfst.
   | Gleichungen II, Prozent & Text | 75 % | 25 % |
 
   Beispiel Gleichungen II mit Faktor ×3: sehr schnell 15 Münzen, langsam immer noch 12.
+  Zeitbalken in Johto (Teiler & Primzahlen): 10 Sekunden auf Stufe 1 bis 20 Sekunden auf Stufe 5.
   Die Werte heissen `tw` in `karten/aufgaben.js`.
 - Ränge: Silber ab 900 Punkten, Gold 3000, Platin 6000, Diamant 9600, Meister 15000.
   Im 1×1 zählt der Anteil gemeisterter Rechnungen (Silber 20 %, Gold 40 %, Platin 65 %, Diamant 85 %, Meister 100 %).
@@ -147,38 +148,38 @@ Verwende Bilder, die du so veröffentlichen darfst.
   und drei grosse Knöpfe: **🎁 Meine Packs** (Gratis-Packs öffnen, mit Zähler), **🛒 Shops** (darin Pack-Shop und
   Karten-Shop; «Neues Angebot», solange der Karten-Shop heute noch nicht angeschaut wurde) und **📒 BrainDex**.
   Klein darunter: 1×1-Karte, Eltern, So funktioniert's.
-- **Standard-Pack** 1000 Münzen: 5 Karten aus allen offenen Welten, mindestens eine seltene.
+- **Standard-Pack** 500 Münzen: 5 Karten aus allen offenen Welten, mindestens eine seltene.
   Beste Chance auf neue Karten, weil es aus allen Welten zieht.
-- **Welten-Pack** 1500 Münzen: 5 Karten aus einer gewählten Welt. Gezielt, aber teurer und mit mehr
+- **Welten-Pack** 750 Münzen: 5 Karten aus einer gewählten Welt. Gezielt, aber teurer und mit mehr
   Doppelten, wenn die Welt schon fast voll ist. Gut, um eine Welt fertig zu machen (Champion-Pack)
   oder eine neue Welt anzufüttern.
 - **Gratis** (bis Rang Meister: Kanto etwa 32 Packs, jede andere Welt etwa 17):
   - Start: 3 Willkommens-Packs der ersten Welt
   - täglich: Tages-Pack (3 Karten) für die erste Runde, Fokus-Pack (3 Karten) für die Tagesaufgabe
   - neue Welt: 2 Willkommens-Packs
-  - Rang-Pack (6 Karten, mind. 1 Double Rare) bei Gold, Diamant und Meister
+  - Rang-Pack (6 Karten) bei Gold, Diamant und Meister
   - Welten-Pack alle 1500 Punkte in einer Welt (nicht, wo schon ein Rang-Pack kommt)
   - Aufstiegs-Pack für jede neue Schwierigkeitsstufe (2 bis 5) in einer Rechen-Welt
   - 1×1: Meister-Pack für je 6 gemeisterte Rechnungen, Reihen-Pack für jede ganz gemeisterte Reihe
   - **Champion-Pack** (7 Karten) für jede komplette Welt, dazu 🏆 im BrainDex
-- **Garantie:** spätestens im 20. Pack ohne Ultra Rare oder Hyper Rare kommt eine Ultra Rare, und zwar eine, die noch fehlt.
+- **Garantie:** spätestens im 30. Pack ohne Ultra Rare oder Hyper Rare kommt eine Ultra Rare. Ab 80 % der Sammlung
+  ist es eine, die noch fehlt.
   Gegen Ende der Sammlung schon nach 5 Packs.
 - **Neu-Bonus:** Am Anfang kommt bei 10 % der Karten gezielt eine fehlende, gegen Ende bis 90 %.
-  Ab Double Rare zählt er 2,5-fach. So ziehen sich die letzten Karten nicht ewig hin.
+  Bei Common und Uncommon zählt er 1,5-fach, damit die seltenen Karten die letzten sind.
 - **Seltenheiten und Chancen** (Standard-Pack, Platz 1–3 / Platz 4 / Platz 5):
-  Common 70 / – / 45 %, Uncommon 27 / – / 40 %, Rare 2,4 / 86 / 10 %, Double Rare 0,45 / 11 / 3,6 %,
-  Ultra Rare 0,13 / 2,4 / 1,1 %, Hyper Rare 0,02 / 0,6 / 0,3 %. Abgestimmt auf etwa 45 % Common,
-  25 % Uncommon, 18 % Rare, 8 % Double Rare, 3 % Ultra Rare und 1 % Hyper Rare in der Sammlung.
-  Ist deine Verteilung deutlich anders, sollten die Chancen neu abgestimmt werden.
+  Common 72 / – / 46 %, Uncommon 26 / 44,5 / 37,8 %, Rare 1,7 / 45,4 / 11 %, Double Rare 0,25 / 7,2 / 3,7 %,
+  Ultra Rare 0,04 / 1,8 / 1,15 %, Hyper Rare 0,01 / 1,1 / 0,35 %.
+  So gebaut, dass Common und Uncommon zuerst komplett sind und die seltenen Karten zuletzt fehlen.
 - **Glanzkarten ✨:** etwa 1 von 200 Karten, mit Regenbogen-Folie. Zählen zusätzlich, werden nie eingeschmolzen.
 
 **Sternenstaub, Store, Vitrine**
 - Doppelte Karten kann er im BrainDex einschmelzen (Common 5, Uncommon 10, Rare 20, Double Rare 50,
   Ultra Rare 150, Hyper Rare 400 ✦).
-- **Karten-Shop:** Jeden Tag 5 Karten ab Rare aus den offenen Welten, wenn möglich fehlende.
-  Kaufen mit Staub (Rare 80, Double Rare 250, Ultra Rare 600, Hyper Rare 1500 ✦) oder Münzen
-  (1000, 2500, 7500, 15'000). Ab 80 % der Sammlung ist täglich eine fehlende Ultra Rare dabei
-  (oder, wenn keine mehr fehlt, eine Hyper Rare). Neu mischen kostet 50, 100, 200, dann 400 Münzen.
+- **Karten-Shop:** Jeden Tag 5 Karten ab Rare aus den offenen Welten. Fehlende Karten bevorzugt er nur bei
+  Rare und Double Rare. Kaufen mit Staub (Rare 80, Double Rare 250, Ultra Rare 600, Hyper Rare 1500 ✦) oder Münzen
+  (1000, 2500, 7500, 15'000). Ab 80 % der Sammlung ist täglich eine fehlende Hyper Rare dabei (wenn keine mehr
+  fehlt: eine Ultra Rare). Neu mischen kostet 50, 100, 200, dann 400 Münzen.
   Einzelne Karten gezielt aussuchen geht nicht.
 - **Vitrine:** 3 Lieblingskarten auf der Startseite.
 

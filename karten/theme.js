@@ -7,21 +7,24 @@
   // ---------- Stellschrauben ----------
   const CFG = {
     // Abgestimmt per Simulation: bei etwa 30 Minuten pro Tag ist die Sammlung nach rund 50 Spielstunden komplett.
-    PACK_PRICE: 1000,                      // Standard-Pack (Karten aus allen offenen Welten): beste Chance auf neue Karten
-    WORLD_PACK_PRICE: 1500,               // Welten-Pack (nur Karten einer Welt): gezielt, dafür teurer
+    PACK_PRICE: 500,                      // Standard-Pack (Karten aus allen offenen Welten): beste Chance auf neue Karten
+    WORLD_PACK_PRICE: 750,               // Welten-Pack (nur Karten einer Welt): gezielt, dafür teurer
     GLANZ: 1 / 200,                        // Chance je Karte auf die Glanzversion
     PITY_R: 'UR',                          // Garantie: Ultra Rare oder besser …
-    PITY_L: 20,                            // … spätestens im 20. Pack ohne eine solche (und zwar eine fehlende) …
+    PITY_L: 30,                            // … spätestens im 30. Pack ohne eine solche …
     PITY_L_MIN: 5,                         // … gegen Ende der Sammlung schon nach 5 Packs
     NEW_BONUS: 0.1,                        // Chance je Karte, gezielt eine noch fehlende zu ziehen: am Anfang 10 % …
     NEW_BONUS_MAX: 0.9,                    // … steigt mit der Sammlung bis 90 %, damit die letzten Karten nicht ewig fehlen
     NEW_RARE_FROM: 'RR',                   // ab Double Rare …
-    NEW_RARE_X: 2.5,                       // … zählt der Neu-Bonus 2,5-fach
+    NEW_RARE_X: 1,                         // … kein Extra-Bonus mehr (seltene Karten sollen die letzten sein)
+    NEW_COMMON_X: 1.5,                     // Common und Uncommon: Neu-Bonus 1,5-fach, damit sie zuerst komplett sind
+    PITY_MISSING_FROM: 0.8,                // Garantie-Karte ist erst ab 80 % der Sammlung eine fehlende
     DUST: { C: 5, U: 10, R: 20, RR: 50, UR: 150, HR: 400 }, // Sternenstaub für eine doppelte Karte
     STORE_SIZE: 5,
     STORE_PRICE: { R: { dust: 80, coins: 1000 }, RR: { dust: 250, coins: 2500 }, UR: { dust: 600, coins: 7500 }, HR: { dust: 1500, coins: 15000 } },
     STORE_LATE_L: 0.8,                     // ab 80 % der Sammlung bietet der Karten-Shop täglich eine fehlende …
-    STORE_LATE_R: ['UR', 'HR'],            // … Ultra Rare an (oder, wenn keine mehr fehlt, eine Hyper Rare)
+    STORE_LATE_R: ['HR', 'UR'],            // … Hyper Rare an (oder, wenn keine mehr fehlt, eine Ultra Rare)
+    STORE_MISSING: ['R', 'RR'],            // sonst bevorzugt der Shop fehlende Karten nur bei Rare und Double Rare
     REROLL: [50, 100, 200, 400],
     // Ränge: Punkte in Welten mit Rechen-Aufgaben; im 1×1 zählt der Anteil gemeisterter Rechnungen
     RANKS: ['Bronze', 'Silber', 'Gold', 'Platin', 'Diamant', 'Meister'],
@@ -42,9 +45,9 @@
     DIFF_POINTS: [0, 150, 500, 1100, 2000],
     LEVELS_BY_DIFF: [[1, 1, 2], [1, 2, 2, 3], [2, 3, 3, 4], [3, 4, 4, 5], [4, 5, 5]],
     ODDS: {
-      normal: { C: 70, U: 27, R: 2.4, RR: 0.45, UR: 0.13, HR: 0.02 },
-      rare:   { R: 86, RR: 11, UR: 2.4, HR: 0.6 },
-      luck:   { C: 45, U: 40, R: 10, RR: 3.6, UR: 1.1, HR: 0.3 },
+      normal: { C: 72, U: 26, R: 1.7, RR: 0.25, UR: 0.04, HR: 0.01 },
+      rare:   { U: 44.5, R: 45.4, RR: 7.2, UR: 1.8, HR: 1.1 },
+      luck:   { C: 46, U: 37.8, R: 11, RR: 3.7, UR: 1.15, HR: 0.35 },
       epic:   { RR: 86, UR: 11, HR: 3 },
       top:    { RR: 62, UR: 30, HR: 8 },
       store:  { R: 55, RR: 33, UR: 10, HR: 2 }
@@ -56,11 +59,11 @@
       willkommen: { name: 'Willkommens-Pack',   slots: ['normal', 'normal', 'normal', 'rare', 'luck'], tag: 'Neue Welt freigeschaltet' },
       stufe:      { name: 'Welten-Pack',        slots: ['normal', 'normal', 'normal', 'rare', 'luck'], tag: 'Für je 1500 Punkte in einer Welt' },
       level:      { name: 'Aufstiegs-Pack',     slots: ['normal', 'normal', 'normal', 'rare', 'luck'], tag: 'Neue Schwierigkeitsstufe erreicht' },
-      meister:    { name: 'Meister-Pack',       slots: ['normal', 'normal', 'rare', 'rare', 'luck', 'epic'], tag: '6 Karten · mind. 1 Double Rare' },
-      rang:       { name: 'Rang-Pack',          slots: ['normal', 'normal', 'rare', 'rare', 'luck', 'epic'], tag: '6 Karten · mind. 1 Double Rare' },
-      reihe:      { name: 'Reihen-Pack',        slots: ['rare', 'rare', 'rare', 'epic', 'epic', 'luck', 'top'], tag: '7 Karten · mind. 3 Double Rare' },
+      meister:    { name: 'Meister-Pack',       slots: ['normal', 'normal', 'normal', 'rare', 'rare', 'luck'], tag: '6 Karten' },
+      rang:       { name: 'Rang-Pack',          slots: ['normal', 'normal', 'normal', 'rare', 'rare', 'luck'], tag: '6 Karten' },
+      reihe:      { name: 'Reihen-Pack',        slots: ['normal', 'normal', 'rare', 'rare', 'rare', 'luck', 'epic'], tag: '7 Karten · mind. 1 Double Rare' },
       quest:      { name: 'Fokus-Pack',         slots: ['normal', 'normal', 'luck'], tag: '3 Karten für die Tagesaufgabe' },
-      komplett:   { name: 'Champion-Pack',      slots: ['rare', 'rare', 'rare', 'epic', 'epic', 'luck', 'top'], tag: 'Welt komplett! 7 Karten aus allen Welten' }
+      komplett:   { name: 'Champion-Pack',      slots: ['normal', 'normal', 'rare', 'rare', 'rare', 'luck', 'epic'], tag: 'Welt komplett! 7 Karten aus allen Welten' }
     }
   };
   const ROWS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -274,7 +277,7 @@
     const T = D.TIERS, i0 = Math.max(0, T.indexOf(r));
     for (const rr of T.slice(0, i0 + 1).reverse().concat(T.slice(i0 + 1))) {
       let pool = D.CARDS.filter(c => c.r === rr && sets.includes(c.set) && !(exclude && exclude.has(c.n)));
-      const chance = force ? 1 : Math.min(1, base * (RANK(rr) >= RANK(CFG.NEW_RARE_FROM) ? CFG.NEW_RARE_X : 1));
+      const chance = force ? 1 : Math.min(1, base * (RANK(rr) >= RANK(CFG.NEW_RARE_FROM) ? CFG.NEW_RARE_X : RANK(rr) <= 1 ? CFG.NEW_COMMON_X : 1));
       if (I && Math.random() < chance) { const miss = pool.filter(c => !I.has(c.n)); if (miss.length) pool = miss; }
       if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
     }
@@ -304,7 +307,7 @@
     m.k++;
     const seenNow = new Set(), rec = grantId ? { t: Date.now(), d: C.deviceId, c: [], g: [] } : null;
     const pulls = rs.map((r, i) => {
-      const c = pickCard(r, sets, null, I, pity && i === rs.length - 1);
+      const c = pickCard(r, sets, null, I, pity && i === rs.length - 1 && I.owned / D.CARDS.length >= CFG.PITY_MISSING_FROM);
       const glanz = Math.random() < CFG.GLANZ;
       const fresh = !I.has(c.n) && !seenNow.has(c.n);
       seenNow.add(c.n);
@@ -512,8 +515,8 @@
         </div>
         <p class="muted">${D.RARITY[CFG.PITY_R].name} oder besser spätestens in ${left} ${left === 1 ? 'Pack' : 'Packs'}. Jede Karte kann mit einer Chance von 1 zu ${Math.round(1 / CFG.GLANZ)} als ✨ Glanzkarte kommen.</p>
         <details><summary>Wahrscheinlichkeiten</summary><p class="muted">Platz 1–3: ${oddsRow('normal')}<br>Platz 4: ${oddsRow('rare')}<br>Platz 5: ${oddsRow('luck')}<br>
-          Meister- und Rang-Pack: zusätzlich ein Platz mit ${oddsRow('epic')}<br>Reihen-Pack: 3× Rare+, 2× Double Rare+, 1 Glücksplatz, 1 Platz mit ${oddsRow('top')}<br>
-          Neu-Bonus: Bei ${Math.round(CFG.NEW_BONUS * 100)} % der Karten (später bis ${Math.round(CFG.NEW_BONUS_MAX * 100)} %) kommt gezielt eine, die dir noch fehlt.</p></details></div>
+          Meister- und Rang-Pack: 3× wie Platz 1–3, 2× wie Platz 4, 1 Glücksplatz<br>Reihen- und Champion-Pack: zusätzlich ein Platz mit ${oddsRow('epic')}<br>
+          Neu-Bonus: Bei ${Math.round(CFG.NEW_BONUS * 100)} % der Karten (später bis ${Math.round(CFG.NEW_BONUS_MAX * 100)} %) kommt gezielt eine, die dir noch fehlt. Seltene Karten sind meist die letzten, die dir fehlen.</p></details></div>
       ${waiting().length ? `<button data-go="mypacks">🎁 ${waiting().length} Gratis-${waiting().length === 1 ? 'Pack wartet' : 'Packs warten'}</button>` : ''}`);
     C.on('[data-home]', shops);
     C.on('[data-go]', el => go(el.dataset.go));
@@ -659,13 +662,17 @@
     const rs = Array.from({ length: CFG.STORE_SIZE }, () => roll(CFG.ODDS.store));
     const low = D.TIERS.find(t => CFG.ODDS.store[t]);
     if (!rs.some(r => r !== low)) rs[0] = D.TIERS[D.TIERS.indexOf(low) + 1];   // mindestens eine bessere Karte
+    let late = null;
     if (I.owned / D.CARDS.length >= CFG.STORE_LATE_L) {
-      const late = CFG.STORE_LATE_R.find(t => D.CARDS.some(c => c.r === t && sets.includes(c.set) && !I.has(c.n)));
+      late = CFG.STORE_LATE_R.find(t => D.CARDS.some(c => c.r === t && sets.includes(c.set) && !I.has(c.n)));
       if (late) rs[0] = late;
     }
-    rs.forEach(r => {
-      const missing = D.CARDS.filter(c => c.r === r && sets.includes(c.set) && !I.has(c.n) && !taken.has(c.n));
-      const c = missing.length ? missing[Math.floor(Math.random() * missing.length)] : pickCard(r, sets, taken);
+    rs.forEach((r, i) => {
+      const any = D.CARDS.filter(c => c.r === r && sets.includes(c.set) && !taken.has(c.n));
+      const missing = any.filter(c => !I.has(c.n));
+      const preferMissing = CFG.STORE_MISSING.includes(r) || (late && i === 0);
+      const from = preferMissing && missing.length ? missing : any;
+      const c = from.length ? from[Math.floor(Math.random() * from.length)] : pickCard(r, sets, taken);
       taken.add(c.n); offer.push(c.n);
     });
     return offer.sort((a, b) => RANK(D.BY_N[a].r) - RANK(D.BY_N[b].r) || a - b);
