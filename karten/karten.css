@@ -86,13 +86,37 @@ button.vit.empty span{font-size:2rem;font-weight:300}
 .pitem .pack{width:74px}.pitem .pack b{font-size:.95rem}.pitem .pack small{font-size:.4rem}.pitem .pack em{font-size:.42rem}
 .pitem>div:last-child{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
 
-/* Öffnen */
-.opening{display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;min-height:85vh}
-.stage{width:min(72vw,290px);aspect-ratio:5/7;display:flex;align-items:center;justify-content:center;cursor:pointer;perspective:1000px}
-.stage>.pack{width:78%}
-.pack.tear .pk-top{animation:tear .5s ease-in forwards}
-.pack.tear{animation:shake .5s ease-in-out}
-@keyframes tear{to{transform:translate(60px,-80px) rotate(35deg);opacity:0}}
+/* Öffnen: Pack aufreissen und Karten herausziehen */
+.opening{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;min-height:85vh}
+.op{position:relative;width:min(78vw,300px,42vh);aspect-ratio:4/7;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.pk3{position:absolute;left:10%;width:80%;bottom:0;aspect-ratio:5/8;z-index:3;transition:transform .45s ease,opacity .45s}
+.pk3>div{position:absolute;inset:0}
+.op .pack{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+.op .pack b{font-size:2.1rem}.op .pack small{font-size:.8rem}.op .pack em{font-size:.75rem}
+.op .pk-top{display:none}
+.pk-sb .pack::before{background:repeating-linear-gradient(90deg,transparent 0 8px,rgba(0,0,0,.18) 8px 10px)}
+.pk3.torn{animation:shake .45s ease-in-out}
+.cards{position:absolute;left:14%;width:72%;top:26.9%;aspect-ratio:5/7;z-index:2;transition:transform .45s cubic-bezier(.2,.9,.3,1.2),opacity .45s}
+.cards.up{transform:translateY(-26%)}
+.pc{position:absolute;inset:0;transition:transform .3s}
+.cards.up .pc{transform:translateY(calc(var(--k) * -4px))}
+.pc .tc{width:100%;height:100%;box-shadow:0 0 0 2px #6cc904,0 4px 10px rgba(0,0,0,.35)}
+.op.showing .pk3,.op.showing .cards{transform:translateY(40%);opacity:0}
+.rvl{position:absolute;inset:0;z-index:5;pointer-events:none}
+.rv{position:absolute;left:8%;width:84%;top:3%;aspect-ratio:5/7}
+.rv.boom::before{content:'';position:absolute;inset:-25%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(108,201,4,.4) 35%,transparent 65%);animation:boom .9s ease-out forwards;z-index:-1}
+@keyframes boom{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+.flipper.noanim{animation:none}
+.finger{position:absolute;z-index:6;font-size:2.4rem;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));transition:opacity .25s}
+.finger.gone{opacity:0;animation:none!important}
+.f-tear{left:6%;top:31%;animation:ftear 2.2s ease-in-out infinite}
+@keyframes ftear{0%,15%{transform:translateX(0)}70%{transform:translateX(min(56vw,215px,30vh))}71%,100%{transform:translateX(0);opacity:0}}
+.f-pull{left:42%;top:30%;animation:fpull 1.8s ease-in-out infinite}
+@keyframes fpull{0%,15%{transform:translateY(0)}70%{transform:translateY(-22vh);opacity:.2}71%,100%{transform:translateY(0);opacity:0}}
+#hint{margin-top:44px;min-height:2.6em;max-width:300px}
+#hint.nudge{animation:nudge .5s}
+@keyframes nudge{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.opbar{display:flex;gap:14px;align-items:center}
 @keyframes shake{25%{transform:rotate(-3deg)}50%{transform:rotate(3deg) scale(1.04)}75%{transform:rotate(-2deg)}}
 .flipper{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.4,.5,1);animation:dealin .35s ease-out}
 @keyframes dealin{from{transform:translateY(40px) scale(.9);opacity:0}}

@@ -528,40 +528,163 @@
     });
   }
 
-  // Öffnen: Pack aufreissen, Karten einzeln aufdecken, Übersicht
+  // Öffnen: obere Kante mit dem Finger aufreissen, Karten einzeln nach oben herausziehen, Übersicht
   function opening(res) {
     const { pulls, type, world } = res;
-    let i = -1;
-    C.show('opening', `<div class="opening"><div class="stage" id="stage">${packArt(type, world)}</div>
-      <p class="muted center" id="hint">Tippe aufs Pack</p><button class="small skip" data-skip>Alle aufdecken</button></div>`);
-    const stage = C.app.querySelector('#stage'), hint = C.app.querySelector('#hint');
-    let busy = false;
-    function next() {
-      if (busy) return;
-      if (i === -1) {
-        busy = true;
-        stage.querySelector('.pack').classList.add('tear');
-        setTimeout(() => { busy = false; i = 0; showBack(); }, 650);
-        return;
-      }
-      const flip = stage.querySelector('.flipper');
-      if (flip && !flip.classList.contains('turned')) {
-        flip.classList.add('turned');
-        hint.textContent = i < pulls.length - 1 ? `Karte ${i + 1} von ${pulls.length} · tippen für die nächste` : 'Tippe für die Übersicht';
-        return;
-      }
-      i++;
-      if (i >= pulls.length) return summary();
-      showBack();
+    const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { /* egal */ } };
+    const T = 12;                                   // Reisslinie in % der Pack-Höhe
+    const zig = (a, b) => {                          // Zickzack-Punkte von x=a nach x=b (in %)
+      const pts = [], dir = a <= b ? 1 : -1, yAt = x => T + ((Math.round(x / 4) % 2) ? 1.3 : -1.3);
+      pts.push(`${a}% ${yAt(a)}%`);
+      for (let x = Math.ceil(Math.min(a, b) / 4) * 4; x <= Math.max(a, b); x += 4) pts.push(`${x}% ${yAt(x)}%`);
+      if (dir < 0) pts.reverse();
+      pts.push(`${b}% ${yAt(b)}%`);
+      return pts;
+    };
+    const art = packArt(type, world);
+    C.show('opening', `<div class="opening">
+      <div class="op" id="op">
+        <div class="cards" id="cards">${pulls.map((p, k) => `<div class="pc" style="z-index:${50 - k};--k:${Math.min(k, 6)}">${D.backHtml('')}</div>`).join('')}</div>
+        <div class="pk3"><div class="pk-body">${art}</div><div class="pk-sb">${art}</div><div class="pk-sa">${art}</div></div>
+        <div class="finger f-tear" id="finger">👆</div>
+        <div class="rvl" id="rvl"></div>
+      </div>
+      <p class="muted center" id="hint">Pack mit dem Finger oben links packen und nach rechts aufreissen</p>
+      <div class="opbar"><span class="muted" id="count"></span><button class="small skip" data-skip>Alle aufdecken</button></div></div>`);
+    const op = C.app.querySelector('#op'), hint = C.app.querySelector('#hint'), count = C.app.querySelector('#count');
+    const pk3 = op.querySelector('.pk3'), body = op.querySelector('.pk-body'), sa = op.querySelector('.pk-sa'), sb = op.querySelector('.pk-sb');
+    const cardsEl = op.querySelector('#cards'), rvl = op.querySelector('#rvl'), finger = op.querySelector('#finger');
+    const stack = [...cardsEl.children];
+    body.style.clipPath = `polygon(${zig(0, 100).join(',')},100% 100%,0% 100%)`;
+    let phase = 'tear', p = 0, lastBuzz = 0, i = 0, taps = 0;
+
+    // --- Aufreissen ---
+    function setTear(v) {
+      p = Math.max(0, Math.min(1, v));
+      const x = p * 100;
+      sa.style.clipPath = `polygon(0% 0%,${x}% 0%,${zig(x, 0).join(',')})`;
+      sb.style.clipPath = `polygon(${x}% 0%,100% 0%,${zig(100, x).join(',')})`;
+      sa.style.transformOrigin = `${x}% ${T}%`;
+      sa.style.transform = p > 0 ? `translateY(${-p * 4}%) rotate(${-(6 + p * 22)}deg)` : '';
+      if (Math.floor(p * 10) > lastBuzz) { lastBuzz = Math.floor(p * 10); buzz(6); }
+      if (p === 0) lastBuzz = 0;
     }
-    function showBack() {
-      const p = pulls[i];
-      const hintR = p.glanz ? 'X' : RANK(p.c.r) >= RANK('R') ? p.c.r : '';
-      stage.innerHTML = `<div class="flipper r-${p.c.r}${p.glanz ? ' isglanz' : ''}"><div class="face front">${D.backHtml(hintR)}</div>
-        <div class="face rear">${D.cardHtml(p.c, { glanz: p.glanz, fresh: p.fresh })}<div class="label">${p.glanz ? '✨ GLANZ · ' : ''}${D.RARITY[p.c.r].name}${p.fresh ? '' : ' · doppelt'}</div></div></div>`;
-      hint.textContent = 'Tippe zum Aufdecken';
+    setTear(0);
+    function tween(to, ms, done) {
+      const from = p, t0 = performance.now();
+      const step = t => { const k = Math.min(1, (t - t0) / ms); setTear(from + (to - from) * (1 - Math.pow(1 - k, 2))); if (k < 1) requestAnimationFrame(step); else if (done) done(); };
+      requestAnimationFrame(step);
+    }
+    function finishTear() {
+      phase = 'busy';
+      tween(1, 140, () => {
+        buzz(35);
+        sa.style.transition = 'transform .6s cubic-bezier(.2,.7,.3,1), opacity .6s';
+        sa.style.transform = `translate(45%,-140%) rotate(-55deg)`;
+        sa.style.opacity = '0';
+        sb.remove();
+        pk3.classList.add('torn');
+        setTimeout(() => { sa.remove(); cardsEl.classList.add('up'); setTimeout(readyCard, 380); }, 260);
+      });
+    }
+
+    // --- Karten ---
+    const hintOf = p => p.glanz ? 'X' : RANK(p.c.r) >= RANK('R') ? p.c.r : '';
+    function readyCard() {
+      const front = stack[i];
+      front.innerHTML = D.backHtml(hintOf(pulls[i]));
+      if (hintOf(pulls[i])) buzz([20, 60, 20]);
+      finger.className = 'finger f-pull';
+      count.textContent = `Karte ${i + 1} von ${pulls.length}`;
+      hint.textContent = 'Zieh die Karte nach oben aus dem Pack';
+      phase = 'pull';
+    }
+    function pullOut(fromRect) {
+      phase = 'busy';
+      const front = stack[i], pl = pulls[i], oR = op.getBoundingClientRect();
+      const fr = fromRect || front.getBoundingClientRect();
+      front.remove();
+      rvl.innerHTML = `<div class="rv"><div class="flipper noanim r-${pl.c.r}${pl.glanz ? ' isglanz' : ''}"><div class="face front">${D.backHtml(hintOf(pl))}</div>
+        <div class="face rear">${D.cardHtml(pl.c, { glanz: pl.glanz, fresh: pl.fresh })}<div class="label">${pl.glanz ? '✨ GLANZ · ' : ''}${D.RARITY[pl.c.r].name}${pl.fresh ? ' · NEU' : ' · doppelt'}</div></div></div></div>`;
+      const rv = rvl.firstChild, to = rv.getBoundingClientRect();
+      rv.style.transformOrigin = '0 0';
+      rv.style.transform = `translate(${fr.left - to.left}px,${fr.top - to.top}px) scale(${fr.width / to.width})`;
+      rv.getBoundingClientRect();
+      rv.style.transition = 'transform .42s cubic-bezier(.2,.8,.3,1.1)';
+      rv.style.transform = '';
+      op.classList.add('showing');
+      buzz(15);
+      setTimeout(() => {
+        rv.querySelector('.flipper').classList.add('turned');
+        const big = ['RR', 'UR', 'HR'].includes(pl.c.r) || pl.glanz;
+        setTimeout(() => buzz(big ? [40, 50, 80] : 12), 250);
+        if (big) rv.classList.add('boom');
+        hint.textContent = i < pulls.length - 1 ? 'Tippe für die nächste Karte' : 'Tippe für die Übersicht';
+        phase = 'shown';
+      }, 430);
+      void oR;
+    }
+    function dismiss() {
+      phase = 'busy';
+      const rv = rvl.firstChild;
+      rv.style.transition = 'transform .35s ease-in, opacity .35s';
+      rv.style.transform = 'translate(-130%,-10%) rotate(-18deg)';
+      rv.style.opacity = '0';
+      i++;
+      setTimeout(() => {
+        rvl.innerHTML = '';
+        if (i >= pulls.length) return summary();
+        op.classList.remove('showing');
+        setTimeout(readyCard, 250);
+      }, 300);
+    }
+
+    // --- Finger-Steuerung ---
+    let drag = null;
+    op.addEventListener('pointerdown', e => {
+      if (phase === 'busy') return;
+      op.setPointerCapture(e.pointerId);
+      finger.classList.add('gone');
+      const pr = pk3.getBoundingClientRect();
+      drag = { x0: e.clientX, y0: e.clientY, t0: performance.now(), moved: false, pr, inTop: e.clientY < pr.top + pr.height * 0.4 };
+      if (phase === 'pull') { stack[i].style.transition = 'none'; drag.base = stack[i].style.transform; drag.rect = stack[i].getBoundingClientRect(); }
+    });
+    op.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+      if (Math.hypot(dx, dy) > 8) drag.moved = true;
+      if (phase === 'tear' && drag.inTop && drag.moved) setTear((e.clientX - drag.pr.left) / drag.pr.width);
+      if (phase === 'pull' && drag.moved) {
+        const up = Math.min(0, dy), h = drag.rect.height;
+        drag.up = up; drag.vy = up / Math.max(1, performance.now() - drag.t0);
+        stack[i].style.transform = `translate(${dx * 0.25}px,${up}px) rotate(${dx * 0.04}deg)`;
+        if (-up > h * 0.62) { const r = stack[i].getBoundingClientRect(); drag = null; pullOut(r); }
+      }
+    });
+    const end = e => {
+      if (!drag) return;
+      const d = drag; drag = null;
+      if (phase === 'tear') {
+        if (d.moved && d.inTop) { if (p >= 0.6) finishTear(); else tween(0, 220); }
+        else if (!d.moved) { taps++; if (taps >= 2) { phase = 'busy'; tween(1, 450, finishTear); } else { hint.classList.remove('nudge'); void hint.offsetWidth; hint.classList.add('nudge'); finger.classList.remove('gone'); } }
+      } else if (phase === 'pull') {
+        const el = stack[i];
+        if (!d.moved) { el.style.transition = 'transform .3s ease-in'; el.style.transform = 'translateY(-70%)'; setTimeout(() => pullOut(), 280); return; }
+        const h = d.rect.height;
+        if (-(d.up || 0) > h * 0.3 || (d.vy || 0) < -0.9) { pullOut(el.getBoundingClientRect()); return; }
+        el.style.transition = 'transform .3s cubic-bezier(.3,1.5,.5,1)'; el.style.transform = d.base;
+      } else if (phase === 'shown') dismiss();
+    };
+    op.addEventListener('pointerup', end);
+    op.addEventListener('pointercancel', end);
+
+    function next() {
+      if (phase === 'tear') { phase = 'busy'; finger.classList.add('gone'); tween(1, 450, finishTear); }
+      else if (phase === 'pull') { stack[i].style.transition = 'transform .3s ease-in'; stack[i].style.transform = 'translateY(-70%)'; phase = 'busy'; setTimeout(() => pullOut(), 280); }
+      else if (phase === 'shown') dismiss();
     }
     function summary() {
+      phase = 'done';
       const fresh = pulls.filter(p => p.fresh).length, msgs = checkProgress();
       if (msgs.length) { C.changed(); setTimeout(() => C.toast(msgs.join(' · ').replace(/<[^>]+>/g, '')), 300); }
       C.show('opened', `${C.header(world ? wname(world) : CFG.PACKS[type].name)}
@@ -576,7 +699,6 @@
       C.on('[data-more]', () => opening(openGrant(waiting()[0])));
       C.on('[data-card]', el => detail(Number(el.dataset.card), summary));
     }
-    stage.addEventListener('click', next);
     C.on('[data-skip]', () => summary());
     C.setKeyHandler(e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); next(); } });
   }
