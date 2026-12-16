@@ -1,8 +1,8 @@
 // 1×1 Studio offline: zuerst das Netz, sonst die gespeicherte Kopie.
 // Der Ordner karten/ hat einen eigenen Service Worker.
-const CACHE = 'einmaleins-v14';
-const FILES = ['./', 'index.html', 'config.js', 'core/base.css', 'core/logic.js', 'core/sync.js', 'core/engine.js',
-  'core/scene.js', 'studio/items.js', 'studio/theme.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const CACHE = 'einmaleins-v32';
+const FILES = ['./', 'index.html', 'config.js', 'studio/style.css', 'studio/houses.js', 'studio/logic.js', 'studio/masse.js', 'studio/themen.js', 'studio/items.js',
+  'core/sync.js', 'studio/app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

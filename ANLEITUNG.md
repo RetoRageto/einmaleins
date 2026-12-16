@@ -7,7 +7,7 @@ Abgleich stecken im Ordner `core/` und gelten für beide. Eine Korrektur dort ko
 |---|---|
 | `core/` | Gemeinsame Basis: `logic.js` (Lernlogik, unverändert), Üben, Karte, Eltern, Abgleich, Grund-Design |
 | `config.js` | Firebase-Werte, gilt für beide Spiele |
-| `index.html`, `studio/` | 1×1 Studio (Tochter), Adresse bleibt gleich |
+| `index.html`, `studio/` | 1×1 Studio (Tochter), Adresse bleibt gleich. Eigene Lernlogik (`studio/logic.js`), Zimmer, Häuser, Themen, Shop: siehe `studio/ANLEITUNG.md`. Nutzt `core/sync.js` für den Abgleich |
 | `karten/` | Brainstack (Sohn), Sammelkartenspiel |
 
 Adressen nach dem Hochladen:
